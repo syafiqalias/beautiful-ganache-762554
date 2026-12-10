@@ -11788,8 +11788,8 @@ X.useMed=useMed;X.cycleMed=cycleMed;X.medReason=medReason;
 // ================================================================= PERSONAL REVIVAL + DOWNED STATE
 // RV.mode: ''(alive) · 'free'/'coin'/'team' (revive committed, existing animation runs) · 'down' (co-op, waiting) ·
 //          'prompt' (asks to spend a Revival Coin) · 'elim' (no personal revive left, teammates may still revive) · 'over'
-const RV={mode:'',t0:0,until:0,hp:100,by:'',cf:0,overAt:0,done:0,
- reset(){this.mode='';this.t0=0;this.until=0;this.hp=100;this.by='';this.cf=0;this.overAt=0;this.done=0},
+const RV={mode:'',t0:0,until:0,hp:100,by:'',cf:0,overAt:0,done:0,timer:0,
+ reset(){if(this.timer){clearInterval(this.timer);this.timer=0}this.mode='';this.t0=0;this.until=0;this.hp=100;this.by='';this.cf=0;this.overAt=0;this.done=0},
  freeLeft(){return RUN?Math.max(0,CONF.free-RUN.freeUsed):CONF.free},
  canSelf(){return(this.mode==='down'||this.mode==='prompt')&&(this.freeLeft()>0||INV.rc>0)},
  st(){if(!T(()=>G.dead))return 0;if(this.mode==='free'||this.mode==='coin'||this.mode==='team')return 0;if(this.mode==='elim'||this.mode==='over')return 2;return 1},
@@ -11800,25 +11800,44 @@ function onPlayerDown(){if(!RUN)return;RUN.deaths++;runSave(true);RV.reset();RV.
  if(coopOn()&&teammatesActive()){RV.mode='down';RV.until=now()+CONF.bleed*1000;sfx('whoosh');hudDirty=1;return}
  resolvePersonal()}
 // personal revival rules: free revive (1-3) → Revival Coin (with confirmation) → GAME OVER / eliminated
-function resolvePersonal(){if(!RUN)return;
+function resolvePersonal(){if(!RUN)return;INV=invRead();
  if(RV.freeLeft()>0){commitFree();return}
- if(INV.rc>0){RV.mode='prompt';RV.until=now()+CONF.prompt*1000;RV.cf=0;hudDirty=1;try{tone('triangle',440,660,.2,.18)}catch(e){}return}
+ if(INV.rc>0){startPrompt();try{tone('triangle',440,660,.2,.18)}catch(e){}return}
  noRevive()}
-function noRevive(){if(coopOn()){RV.mode='elim';hudDirty=1;return}gameOver('gameover')}
-function commitFree(){if(!RUN||RV.done)return;RV.done=1;RUN.freeUsed++;runSave(true);RV.mode='free';RV.hp=CONF.maxHp;release();
+// v90: the Revival Coin countdown is a real timer (clearInterval on REVIVE / GIVE UP / reset); it holds while the game is paused
+function stopPrompt(){if(RV.timer){clearInterval(RV.timer);RV.timer=0}}
+function startPrompt(){stopPrompt();RV.mode='prompt';RV.until=now()+CONF.prompt*1000;RV.cf=0;hudDirty=1;let last=now();
+ RV.timer=setInterval(()=>{const t=now(),d=t-last;last=t;
+  if(RV.mode!=='prompt'||RV.done||!T(()=>G.dead)){stopPrompt();return}
+  if(T(()=>G.pz))RV.until+=d;                      // paused: the countdown waits
+  else if(t>=RV.until){stopPrompt();noRevive('timeout')}},100)}
+// GAME OVER reason: "no free revives and no coins" only when BOTH are really gone
+function noRevive(reason){stopPrompt();if(coopOn()){RV.mode='elim';hudDirty=1;return}
+ INV=invRead();const none=RV.freeLeft()<=0&&INV.rc<=0;
+ gameOver(none?'gameover':reason==='giveup'?'giveup':reason==='timeout'?'timeout':'failed')}
+function commitFree(){if(!RUN||RV.done)return;stopPrompt();revFxT=now();RV.done=1;RUN.freeUsed++;runSave(true);RV.mode='free';RV.hp=CONF.maxHp;release();
  toast2('FREE REVIVE · '+RV.freeLeft()+' / '+CONF.free+' left')}
 // the revive is decided: upDead stops clamping and its own sequence (fall → REVIVED! → 3 s invincibility) continues
 function release(){hudDirty=1}
-function commitCoin(){if(!RUN||RV.done)return false;INV=invRead();if(INV.rc<=0){toast2('No Revival Coins left');noRevive();return false}
- RV.done=1;INV.rc-=1;invSave(true);RUN.coinsUsed++;runSave(true);RV.mode='coin';RV.hp=CONF.maxHp;release();
+function commitCoin(){if(!RUN||RV.done||RV.mode==='over'||!T(()=>G.dead))return false;INV=invRead();if(INV.rc<=0){toast2('No Revival Coins left');noRevive();return false}
+ stopPrompt();RV.until=0;                                   // 1. countdown stopped immediately
+ RV.done=1;INV.rc-=1;invSave(true);RUN.coinsUsed++;runSave(true);   // 2. −1 coin · HUD · local + cloud save
+ RV.mode='coin';RV.hp=CONF.maxHp;revFxT=now();
+ try{if(!G.rv)G.dt=Math.max(+G.dt||0,2.6)}catch(e){}       // 3. skip the wait: REVIVED! · 100 HP · 3 s invincibility start now
+ try{H.dn.classList.add('p86off')}catch(e){}
+ release();try{[660,880,1320].forEach((f,k)=>tone('triangle',f,f,.14,.2,k*.06))}catch(e){}
  toast2('REVIVAL COIN USED · '+INV.rc+' left');return true}
 function commitTeam(byName){if(!T(()=>G.dead)||RV.done||!RV.holding()||RV.mode==='over')return false;RV.done=1;RV.mode='team';RV.by=byName||'Teammate';RV.hp=CONF.reviveHp;
- if(RUN){RUN.teamRevived++;runSave(true)}release();return true}
+ stopPrompt();revFxT=now();if(RUN){RUN.teamRevived++;runSave(true)}release();return true}
 function selfRevive(){if(!RV.holding()||RV.done)return;if(RV.freeLeft()>0){commitFree();return}
  if(INV.rc<=0){toast2('No Revival Coins · buy them in SHOP › SUPPLIES');return}
- if(RV.mode!=='prompt'){RV.mode='prompt';RV.until=now()+CONF.prompt*1000;RV.cf=0;hudDirty=1;return}
+ if(RV.mode!=='prompt'){startPrompt();return}
  commitCoin()}
-function giveUp(){if(RV.mode!=='prompt'&&RV.mode!=='down')return;noRevive()}
+function giveUp(){if(RV.mode!=='prompt'&&RV.mode!=='down')return;stopPrompt();noRevive('giveup')}
+let revFxT=-1e9;   // last personal / team revive (drives the invincibility shield fx)
+// v90: rewards from GM mail (or any other system) land in the same inventory the HUD and shop read
+X.addRC=function(n){n=clampI(n,0,CONF.cap);if(!n)return 0;INV=invRead();const b=INV.rc;INV.rc=Math.min(CONF.cap,INV.rc+n);invSave(true);return INV.rc-b};
+X.addMed=function(i,n){i=+i;n=clampI(n,0,CONF.cap);if(!n||![0,1,2].includes(i))return 0;INV=invRead();const b=INV.m[i];INV.m[i]=Math.min(CONF.cap,INV.m[i]+n);invSave(true);return INV.m[i]-b};
 X.selfRevive=selfRevive;X.giveUp=giveUp;
 
 // ---------------------------------------------------------------- die / upDead hooks
@@ -11844,7 +11863,8 @@ function deadText(){if(!G.dead||G.rv)return;const dT=$('deadT'),dS=$('deadS');if
  if(RV.mode==='down'){dT.textContent='DOWNED';dS.textContent=lockOnMe()?'Being revived by '+lockOnMe()+'…':'Waiting for a teammate · '+L+'s'}
  else if(RV.mode==='prompt'){dT.textContent='YOU DIED';dS.textContent='No free revives left · continue with a Revival Coin? '+L+'s'}
  else if(RV.mode==='elim'){dT.textContent='ELIMINATED';dS.textContent=lockOnMe()?'Being revived by '+lockOnMe()+'…':'Only a teammate can revive you now'}
- else if(RV.mode==='over'){dT.textContent='GAME OVER';dS.textContent=RUN&&RUN.coop?'Your whole squad is down':'No free revives and no Revival Coins left'}
+ else if(RV.mode==='over'){const rs=RV.reason||'gameover';dT.textContent=rs==='gameover'||rs==='team'?'GAME OVER':'MISSION FAILED';
+  dS.textContent=RUN&&RUN.coop?'Your whole squad is down':rs==='gameover'?'No free revives and no Revival Coins left':rs==='giveup'?'You gave up · Revival Coins kept':rs==='timeout'?'Revive time ran out · Revival Coins kept':'Mission Failed'}
  else if(RV.mode==='free'){dS.textContent=dS.textContent.replace(/ ·.*$/,'')+' · free revive · '+RV.freeLeft()+' / '+CONF.free+' left'}
  else if(RV.mode==='coin'){dS.textContent='Revival Coin · '+INV.rc+' left'}
  else if(RV.mode==='team'){dT.textContent='REVIVING';dS.textContent=RV.by+' is reviving you'}}
@@ -12013,6 +12033,7 @@ root.innerHTML=DEFS+`
  <div class="p86rvb"><button id="p86hold" class="p86b p86bh"><span>HOLD TO REVIVE</span><small>${CONF.hold}s · FREE</small><em><i id="p86hpg"></i></em></button>
  <button id="p86ci" class="p86b p86bc"><i>${ICO.coin}</i><span id="p86cit">INSTANT · 1 COIN</span></button></div><small class="p86k">PC: hold F · C twice for coin</small></div>
 <div id="p86dn" class="p86off"><div class="p86dl" id="p86dl"></div><div class="p86db"><em><i id="p86dg"></i></em></div><div class="p86dbt" id="p86dbt"></div></div>
+<div id="p86sh" class="p86off" aria-hidden="true"><div class="p86shv"></div><span>🛡 INVINCIBLE <b id="p86shv">3.0s</b></span></div>
 <div id="p86res" class="p86off" role="dialog" aria-label="Mission result"></div>`;
 document.body.appendChild(root);
 // MED quick-use button (a .btn so it follows the HUD layout / editor and the cinematic hide rules)
@@ -12020,7 +12041,7 @@ const medB=document.createElement('div');medB.className='btn p86med';medB.id='p8
 medB.innerHTML=`<span class="p86cd" id="p86cd"></span><span class="p86mi" id="p86mi">${ICO.vial('#4ad66d')}</span><b id="p86mn">MED I</b><em id="p86mq">×0</em><span class="p86sw" id="p86sw" title="Switch serum (N)">${ICO.swap}</span>`;
 document.body.appendChild(medB);medB.classList.add('p86off');
 const H={hud:$('p86hud'),hp:$('p86hpv'),fd:$('p86fdv'),rc:$('p86rcv'),tm:$('p86tm'),rv:$('p86rv'),rvn:$('p86rvn'),hold:$('p86hold'),hpg:$('p86hpg'),ci:$('p86ci'),cit:$('p86cit'),
- dn:$('p86dn'),dl:$('p86dl'),dg:$('p86dg'),dbt:$('p86dbt'),res:$('p86res'),cd:$('p86cd'),mi:$('p86mi'),mn:$('p86mn'),mq:$('p86mq'),sw:$('p86sw')};
+ dn:$('p86dn'),sh:$('p86sh'),shv:$('p86shv'),dl:$('p86dl'),dg:$('p86dg'),dbt:$('p86dbt'),res:$('p86res'),cd:$('p86cd'),mi:$('p86mi'),mn:$('p86mn'),mq:$('p86mq'),sw:$('p86sw')};
 // input: one activation = one action (touch + mouse share one pointerdown; the global fire/look handlers never see it)
 function tapOnly(el,fn){const stop=e=>{e.stopPropagation();if(e.cancelable)e.preventDefault()};
  el.addEventListener('pointerdown',e=>{stop(e);if(e.button>0)return;fn(e)});
@@ -12034,10 +12055,18 @@ const endHold=e=>{if(holdPid!==null&&e.pointerId!==holdPid)return;holdPid=null;s
 ['pointerup','pointercancel','lostpointercapture'].forEach(n=>H.hold.addEventListener(n,endHold));
 ['touchstart','touchend','mousedown','mouseup','click'].forEach(n=>H.hold.addEventListener(n,e=>{e.stopPropagation();if(e.cancelable)e.preventDefault()},{passive:false}));
 tapOnly(H.ci,()=>coinTap());
-H.dn.addEventListener('pointerdown',e=>e.stopPropagation());
-H.dn.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;
- if(a==='self')selfRevive();
- else if(a==='coin')commitCoin();else if(a==='give')giveUp();hudDirty=1});
+// v90: the game's document touchstart handler calls preventDefault (no click is synthesised on phones) and on PC the
+// pointer is locked to the canvas — so the panel acts on pointerdown / touchstart itself and stops them reaching the game.
+let dnLast=0;
+function dnAct(e){const b=e.target&&e.target.closest?e.target.closest('[data-a]'):null;if(!b||b.disabled||!H.dn.contains(b))return false;
+ const t=now();if(t-dnLast<500)return true;dnLast=t;const a=b.dataset.a;
+ if(a==='self')selfRevive();else if(a==='coin')commitCoin();else if(a==='give')giveUp();
+ sfx('tap');try{triggerHaptic&&triggerHaptic(15)}catch(_){}hudDirty=1;return true}
+H.dn.addEventListener('pointerdown',e=>{e.stopPropagation();if(e.button>0)return;if(dnAct(e)&&e.cancelable)e.preventDefault()});
+H.dn.addEventListener('touchstart',e=>{e.stopPropagation();if(dnAct(e)&&e.cancelable)e.preventDefault()},{passive:false});
+['touchmove','touchend','touchcancel','mousedown','mouseup','pointerup'].forEach(n=>H.dn.addEventListener(n,e=>e.stopPropagation()));
+H.dn.addEventListener('click',e=>{e.stopPropagation();dnAct(e)});
+H.dn.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.stopPropagation();e.preventDefault();dnAct(e)}});
 let REVT=null;   // current revive target {id,n,lk,mine}
 function startHold(){if(!REVT||RV.st()!==0)return;REV.hold=REVT.id;REV.holdT=now();hudDirty=1;try{tone('triangle',500,700,.1,.12)}catch(e){}}
 function stopHold(){if(REV.hold){REV.hold='';REV.holdT=0;hudDirty=1}}
@@ -12047,7 +12076,8 @@ function coinTap(){if(!REVT||RV.st()!==0)return;if(INV.rc<=0){toast2('No Revival
 addEventListener('keydown',e=>{if(!RUN||!T(()=>G.on)||pvpOn())return;const el=document.activeElement;if(el&&/INPUT|TEXTAREA|SELECT/.test(el.tagName))return;
  if(e.code==='KeyH'&&!e.repeat)useMed();else if(e.code==='KeyN'&&!e.repeat)cycleMed();
  else if(e.code==='KeyF'&&!e.repeat)startHold();else if(e.code==='KeyC'&&!e.repeat)coinTap();
- else if(G.dead&&!e.repeat&&(e.code==='Enter'||e.code==='KeyY')){if(RV.mode==='prompt')commitCoin();else if(RV.mode==='down')selfRevive()}});
+ else if(G.dead&&!e.repeat&&(e.code==='Enter'||e.code==='KeyY')){if(RV.mode==='prompt')commitCoin();else if(RV.mode==='down')selfRevive()}
+ else if(G.dead&&!e.repeat&&e.code==='KeyX'&&RV.mode==='prompt')giveUp()});
 addEventListener('keyup',e=>{if(e.code==='KeyF')stopHold()});
 
 function revTarget(){if(!coopOn()||RV.st()!==0||!T(()=>G.on))return null;
@@ -12069,7 +12099,7 @@ let invT=0;
 function hudTick(){const t=now();const play=!!(RUN&&T(()=>G.on)&&!pvpOn());
  if(t-invT>1000){invT=t;const fresh=invRead();if(fresh.rc!==INV.rc||fresh.m.some((v,i)=>v!==INV.m[i])||fresh.sel!==INV.sel){INV=fresh;hudDirty=1}}
  vis(H.hud,play);vis(medB,play);
- if(!play){vis(H.tm,false);vis(H.rv,false);vis(H.dn,false);stopHold();return}
+ if(!play){vis(H.tm,false);vis(H.rv,false);vis(H.dn,false);vis(H.sh,false);document.body.classList.remove('p86shon');stopHold();return}
  // MED + cooldown ring (every frame: cheap)
  const cdl=Math.max(0,MED.until-t),k=cdl/(CONF.medCd*1000);H.cd.style.setProperty('--k',k.toFixed(3));medB.classList.toggle('p86cdn',cdl>0);
  if(hudDirty||t-hudT>200){hudT=t;hudDirty=0;
@@ -12098,11 +12128,13 @@ function hudTick(){const t=now();const play=!!(RUN&&T(()=>G.on)&&!pvpOn());
  if(REV.hold&&(!REVT||REVT.id!==REV.hold))stopHold();
  // downed / revive panel
  const dn=T(()=>G.dead)&&RV.holding()&&RV.mode!=='over';vis(H.dn,dn);
+ if(dn&&(RV.mode==='prompt'||RV.mode==='down')&&document.pointerLockElement){try{document.exitPointerLock()}catch(e){}}   // PC: free the cursor
+ {const inv=+T(()=>P.inv)||0,sh=!T(()=>G.dead)&&inv>0&&t-revFxT<9000;vis(H.sh,sh);document.body.classList.toggle('p86shon',sh);if(sh)H.shv.textContent=inv.toFixed(1)+'s'}
  if(dn){const L=Math.max(0,(RV.until-t)/1000),f=RV.freeLeft(),by=lockOnMe();let tl='',bt='',g=0;
   if(RV.mode==='down'){g=L/CONF.bleed;tl=by?`<b class="y">${esc(by)} is reviving you…</b>`:`FREE REVIVES <b class="y">${f}/${CONF.free}</b> · REVIVAL COINS <b class="y">${fmt(INV.rc)}</b>`;
    bt=`<button class="p86b p86bg" data-a="self"${(f>0||INV.rc>0)?'':' disabled'}>${f>0?'SELF-REVIVE · FREE '+f+'/'+CONF.free:INV.rc>0?'SELF-REVIVE · 1 COIN':'NO REVIVES LEFT'}</button>`}
   else if(RV.mode==='prompt'){g=L/CONF.prompt;tl=`FREE REVIVES <b>0/${CONF.free}</b> · REVIVAL COINS <b class="y">${fmt(INV.rc)}</b>`;
-   bt=`<button class="p86b p86bg" data-a="coin">${ICO.coin}<span>REVIVE · USE 1 COIN</span></button><button class="p86b p86bx" data-a="give">${coopOn()?'WAIT FOR TEAM':'GIVE UP'}</button>`}
+   bt=`<button type="button" class="p86b p86bg" data-a="coin">${ICO.coin}<span>REVIVE - USE 1 COIN</span></button><button type="button" class="p86b p86bx" data-a="give">${coopOn()?'WAIT FOR TEAM':'GIVE UP'}</button>`}
   else if(RV.mode==='elim'){g=0;tl=by?`<b class="y">${esc(by)} is reviving you…</b>`:'<b>ELIMINATED</b> · only a teammate can revive you now';bt=''}
   H.dl.innerHTML=tl;H.dg.style.width=(g*100).toFixed(1)+'%';if(H.dbt.dataset.k!==RV.mode+bt){H.dbt.dataset.k=RV.mode+bt;H.dbt.innerHTML=bt}}
 }
@@ -12118,7 +12150,7 @@ function tick(rdt){if(pvpOn())return;const t=now();
   if(RUN.mode==='d'&&T(()=>BOSS.on&&BOSS.o&&BOSS.o.mx)){const f=1-Math.max(0,BOSS.o.hp)/BOSS.o.mx;if(f>RUN.bossFrac&&f<=1)RUN.bossFrac=f}
   // personal revival timers
   if(G.dead){if(RV.mode==='down'&&t>=RV.until&&!lockOnMe())resolvePersonal();
-   else if(RV.mode==='prompt'&&t>=RV.until)noRevive();
+   else if(RV.mode==='prompt'&&!RV.timer&&t>=RV.until)noRevive('timeout');
    else if(RV.mode==='down'&&!teammatesActive()&&!lockOnMe()&&t-RV.t0>1500)resolvePersonal();
    else if(RV.mode==='over'&&t>=RV.overAt)finishGameOver()}
   hostTick();clientTick();chCheck();
@@ -12221,7 +12253,7 @@ const RICO={k:'<path d="M12 2l2 6h6l-5 4 2 7-5-4-5 4 2-7-5-4h6z"/>',d:ICO.skull.
  dd:'<path d="M4 20 20 4M14 4h6v6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>',dr:'<path d="M12 2 20 5v6c0 5-3.4 9-8 11-4.6-2-8-6-8-11V5z"/>'};
 const sv=(p)=>'<svg viewBox="0 0 24 24">'+p+'</svg>';
 const fmtTime=s=>{s=Math.max(0,Math.round(+s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
-const REASON={victory:'Mission objective completed',extracted:'Extracted from the battlefield',gameover:'No free revives and no Revival Coins left',team:'Your whole squad was eliminated',
+const REASON={victory:'Mission objective completed',extracted:'Extracted from the battlefield',gameover:'No free revives and no Revival Coins left',giveup:'Mission Failed · you gave up (Revival Coins kept)',timeout:'Mission Failed · revive time ran out (Revival Coins kept)',failed:'Mission Failed',team:'Your whole squad was eliminated',
  defeat:'Defeated before the final round',abandoned:'Mission abandoned',interrupted:'The match was interrupted (game closed or refreshed) · run closed',restart:'Restarted'};
 function resRender(S){const ok=S.outcome==='complete',st=S.stats,rw=S.rw,gr=S.grade,gc=GC[gr.g]||GC.D;
  const card=(k,ic,v,l,sub,num)=>`<div class="p86sc" style="--i:${k}"><i>${sv(ic)}</i><b${num!=null?' data-n="'+num+'"':''}>${v}</b><small>${l}</small>${sub?'<em>'+sub+'</em>':''}</div>`;
@@ -12368,13 +12400,23 @@ const css=document.createElement('style');css.id='p86css';css.textContent=`
 .p86k{font-size:9.5px;opacity:.55;letter-spacing:1px;color:#fff}
 @media (hover:none){.p86k{display:none}}
 /* ---- own DOWNED / revive decision panel */
-#p86dn{position:fixed;z-index:12;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 16vh);transform:translateX(-50%);width:min(440px,86vw);display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:auto;text-shadow:0 2px 6px #000;animation:p86in .3s ease-out both}
+#p86dn{position:fixed;z-index:99940;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 16vh);transform:translateX(-50%);width:min(440px,86vw);display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:auto;text-shadow:0 2px 6px #000;animation:p86in .3s ease-out both}
 .p86dl{font:800 13.5px system-ui,sans-serif;color:#fff;text-align:center;letter-spacing:.5px}.p86dl b{color:#ff8a96;letter-spacing:1.5px}.p86dl b.y{color:#ffd23a}
 .p86db{width:100%}.p86db em{display:block;height:5px;background:#0009;border:1px solid rgba(255,255,255,.15)}.p86db em i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff3a4e,#ffc83a)}
 .p86dbt{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 @keyframes p86in{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
 body.cine #p86hud,body.cine #p86tm,body.cine #p86rv{display:none!important}
 body.dead #p86rv{display:none!important}
+/* v90: revive decision panel always on top of the YOU DIED overlay and every HUD layer; buttons take mouse + touch */
+#p86dn,#p86dn *{pointer-events:auto}#p86dn .p86dbt{position:relative;z-index:2}
+#p86dn .p86b{position:relative;z-index:3;min-height:48px;padding:0 18px;font-size:13.5px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}
+#p86dn .p86b *{pointer-events:none}
+body.dead #dead,body.dead #dead *{pointer-events:none!important}
+/* v90: invincibility shield after a revive */
+#p86sh{position:fixed;inset:0;z-index:13;pointer-events:none!important}
+#p86sh .p86shv{position:absolute;inset:0;box-shadow:inset 0 0 70px 18px rgba(255,210,80,.55);animation:p86shp .5s ease-in-out infinite alternate}
+#p86sh span{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 64px);transform:translateX(-50%);padding:4px 12px;border:1px solid #fff0b0;background:linear-gradient(180deg,rgba(255,226,120,.95),rgba(214,150,20,.95));color:#2a1600;font:900 12px system-ui,sans-serif;letter-spacing:1.5px;clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,8px 100%,0 50%)}
+@keyframes p86shp{from{opacity:.45}to{opacity:1}}
 /* ---- MISSION RESULT */
 #p86res{position:fixed;inset:0;z-index:99950;display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 10px) calc(env(safe-area-inset-right,0px) + 12px) calc(env(safe-area-inset-bottom,0px) + 10px) calc(env(safe-area-inset-left,0px) + 12px);color:#fff;-webkit-user-select:none;user-select:none;touch-action:pan-y}
 .p86bk{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,rgba(60,30,110,.55),rgba(5,4,9,.94) 70%);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
@@ -12564,7 +12606,7 @@ document.addEventListener('pointerlockchange',()=>{
  if(!hadLock||!isPC())return;hadLock=false;T(()=>{if(HUDX.p87){HUDX.p87=0;HUDX.setAds(false)}});
  setTimeout(()=>{if(!isPC())return;
   if(pvpOn()){if(!T(()=>$('pm83').classList.contains('on')))synth('keydown','Escape')}
-  else if(pveOn()&&!T(()=>PZ72.open)){const pz=$('pz');pz&&pz.click()}},150)});
+  else if(pveOn()&&!T(()=>PZ72.open)&&!document.body.classList.contains('dead')){const pz=$('pz');pz&&pz.click()}},150)});
 
 // 7. per-frame UI upkeep: badges, click-to-aim hint, guide card at the start of each run
 let was=false;
@@ -13064,6 +13106,213 @@ T(()=>{const kg=$('kg87');if(!kg)return;const sm=kg.querySelector('small'),row=(
  const h=row('Crouch / slide','Shift C')+row('PVP 1st / 3rd person','V')+row('PVP loadout','L');if(sm)sm.insertAdjacentHTML('beforebegin',h);else kg.insertAdjacentHTML('beforeend',h)});
 fpvUi();
 console.log('[v89] crouch/slide · PVP 1st-person ('+(FPV.on?'on':'off')+') · loadout picker · hitmarker/shake/tracers ready');
+})();
+</script>
+
+<script id="v90gm">/* ===== v90: GM MAILBOX — SEND TO ALL PLAYERS (GLOBAL MAIL) or ONE UID · Gold · Diamonds · Revival Coins · Med Serums · Exclusive item =====
+ Storage (no Firestore rule changes): every mail lives on the GM's OWN profile document users/{gmAuthUid}
+   · field  globalMail : [ {mailId,title,body,to,from,sentAt,rewards} ]   (newest first, max 50)
+   · mirror save.mk_gmail90 (the cloud-save snapshot FB7.save already writes) — used when the field write is refused
+ Players read the profile(s) whose server flag isGM === true (ordinary clients can never set it), so mail cannot be forged.
+ Claims: users/{myAuthUid}.claimedGlobalMailIds (transaction · one claim per mailId) + mk_gm90c in the cloud save as a mirror. */
+(function(){'use strict';
+if(window.GM90)return;
+const $=id=>document.getElementById(id);
+const T=f=>{try{return f()}catch(e){return undefined}};
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Math.round(+n||0).toLocaleString('en-US');
+const int=(v,lo,hi)=>Math.max(lo,Math.min(hi,Math.floor(+String(v==null?'':v).replace(/[^0-9]/g,'')||0)));
+const say=t=>{try{toast(t)}catch(e){}};
+const ui=k=>{try{AudioManager.ui(k)}catch(e){}};
+const MAXM=50,LIM={coins:10000000,diamonds:100000,revivalCoins:999,med:999},MEDN=['MED SERUM I','MED SERUM II','MED SERUM III'];
+const LKEY='mk_gmail90',CKEY='mk_gm90c',CACHE='gm90_cache';
+const G9=window.GM90={mails:[],claimed:new Set(),busy:false,fetchT:0,fetching:null,fieldOk:true,seen:new Set()};
+const user=()=>T(()=>FB7.user)||null;
+const fb=()=>{const F=T(()=>FB7.F);if(!F||!user())throw new Error('Log in first');return{F,db:F.getFirestore()}};
+const myUid=()=>String(T(()=>FB7.me.uid)||T(()=>PFS.pid)||'');
+const gmOk=()=>{try{return isGM()&&!!user()&&T(()=>FB7.me.isGM===true)}catch(e){return false}};
+const errTxt=e=>e&&e.code==='permission-denied'?'Permission denied':(e&&e.message)||String(e);
+
+// ---------------------------------------------------------------- sanitising (records come from the network)
+function clean(m){if(!m||typeof m!=='object')return null;const id=String(m.mailId||'');if(!/^gm_[a-z0-9_]{6,40}$/i.test(id))return null;
+ const r=m.rewards||{},md=Array.isArray(r.med)?r.med:[];
+ const it=String(r.item||'');const okIt=it&&T(()=>(window.CHX||[]).some(x=>x.id===it));
+ return{mailId:id,title:String(m.title||'Message from the GM').slice(0,60),body:String(m.body||'').slice(0,600),to:/^\d{6}$/.test(String(m.to||''))?String(m.to):'',
+  from:String(m.from||'GM').slice(0,20),sentAt:+m.sentAt||0,
+  rewards:{coins:int(r.coins,0,LIM.coins),diamonds:int(r.diamonds,0,LIM.diamonds),revivalCoins:int(r.revivalCoins,0,LIM.revivalCoins),
+   med:[0,1,2].map(i=>int(md[i],0,LIM.med)),item:okIt?it:''}}}
+const hasRw=r=>!!(r&&(r.coins||r.diamonds||r.revivalCoins||r.med.some(v=>v>0)||r.item));
+function listOf(d){let a=null;if(d&&Array.isArray(d.globalMail))a=d.globalMail;
+ else{try{const o=JSON.parse(d&&d.save&&d.save[LKEY]||'null');if(o&&Array.isArray(o.m))a=o.m}catch(e){}}
+ return(a||[]).map(clean).filter(Boolean)}
+
+// ---------------------------------------------------------------- claimed ledger (local mirror lives in the cloud save)
+// keyed by account (several accounts can share one device)
+const ukey=()=>{const u=user();return u?String(u.uid):''};
+function ledgerRead(){try{const o=JSON.parse(localStorage.getItem(CKEY)||'null');if(o&&o.u&&typeof o.u==='object')return o}catch(e){}return{v:2,u:{}}}
+function loadClaimed(){const k=ukey();G9.claimedFor=k;G9.claimed=new Set();if(!k)return;const L=ledgerRead().u[k];if(Array.isArray(L))L.forEach(x=>G9.claimed.add(String(x)))}
+function saveClaimed(){const k=ukey();if(!k||G9.claimedFor!==k)return;const o=ledgerRead();o.u[k]=[...G9.claimed].slice(-500);
+ const ks=Object.keys(o.u);if(ks.length>8)ks.slice(0,ks.length-8).forEach(x=>{if(x!==k)delete o.u[x]});try{localStorage.setItem(CKEY,JSON.stringify(o))}catch(e){}}
+loadClaimed();
+addEventListener('storage',e=>{if(e.key===CKEY){loadClaimed();render()}});
+const isClaimed=id=>G9.claimed.has(id);
+const mine=()=>G9.mails.filter(m=>!m.to||m.to===myUid());
+const unclaimed=()=>mine().filter(m=>!isClaimed(m.mailId));
+
+// ---------------------------------------------------------------- player: fetch (login · lobby · mailbox open)
+async function fetchMail(force){if(!user()||!T(()=>FB7.F))return;const t=Date.now();if(G9.fetching)return G9.fetching;if(!force&&t-G9.fetchT<45000)return;G9.fetchT=t;
+ G9.fetching=(async()=>{try{if(G9.claimedFor!==ukey())loadClaimed();const{F,db}=fb();const col=F.collection(db,'users');
+  const snap=await F.getDocs(F.query(col,F.where('isGM','==',true),F.limit(5)));const all=new Map();
+  snap.docs.forEach(d=>{const u=d.data();if(!u||u.isGM!==true)return;listOf(u).forEach(m=>{if(!all.has(m.mailId))all.set(m.mailId,m)})});
+  G9.mails=[...all.values()].sort((a,b)=>b.sentAt-a.sentAt);
+  try{sessionStorage.setItem(CACHE,JSON.stringify(G9.mails))}catch(e){}
+  try{const me=await F.getDoc(F.doc(db,'users',user().uid));const c=me.exists()&&me.data().claimedGlobalMailIds;if(Array.isArray(c)){c.forEach(x=>G9.claimed.add(String(x)));saveClaimed()}}catch(e){}
+  const fresh=unclaimed().filter(m=>!G9.seen.has(m.mailId));fresh.forEach(m=>G9.seen.add(m.mailId));
+  if(fresh.length&&!T(()=>G.on))say('📬 '+fresh.length+' new GM mail'+(fresh.length>1?'s':'')+' · open your MAILBOX');
+ }catch(e){console.warn('gm90 fetch',e)}finally{G9.fetching=null;render()}})();return G9.fetching}
+try{const c=JSON.parse(sessionStorage.getItem(CACHE)||'null');if(Array.isArray(c))G9.mails=c.map(clean).filter(Boolean)}catch(e){}
+G9.fetch=fetchMail;
+
+// ---------------------------------------------------------------- player: claim (server transaction first, then rewards)
+function grant(r){const got=[];
+ if(r.coins){try{COINS+=r.coins;saveEco();updChips()}catch(e){}got.push('+'+fmt(r.coins)+' Gold')}
+ if(r.diamonds){try{window.addDiamonds(r.diamonds)}catch(e){}got.push('+'+fmt(r.diamonds)+' Diamonds')}
+ if(r.revivalCoins){let ok=0;try{ok=window.PVE86&&PVE86.addRC?PVE86.addRC(r.revivalCoins):0}catch(e){}
+  if(!ok){try{const o=JSON.parse(localStorage.getItem('mk_sup86')||'{}')||{};o.rc=Math.min(9999,(+o.rc||0)+r.revivalCoins);localStorage.setItem('mk_sup86',JSON.stringify(o))}catch(e){}}
+  got.push('+'+fmt(r.revivalCoins)+' Revival Coin'+(r.revivalCoins>1?'s':''))}
+ r.med.forEach((n,i)=>{if(!n)return;try{window.PVE86&&PVE86.addMed&&PVE86.addMed(i,n)}catch(e){}got.push('+'+n+' '+MEDN[i])});
+ if(r.item){const it=T(()=>(window.CHX||[]).find(x=>x.id===r.item));try{const raw=window.GMX&&GMX.rawOwn?GMX.rawOwn():OWN;
+  if(raw['chx:'+r.item])got.push((it?it.n:'Item')+' (already owned)');else{raw['chx:'+r.item]=1;saveEco();got.push((it?it.n:'Item')+' unlocked')}}catch(e){}}
+ try{FB7.save(true)}catch(e){}return got}
+async function claim(ids){if(G9.claimedFor!==ukey())loadClaimed();ids=ids.filter(id=>!isClaimed(id)&&mine().some(m=>m.mailId===id));if(!ids.length||G9.busy)return;
+ if(!user()){say('Log in to claim GM mail');return}G9.busy=true;render();
+ try{const{F,db}=fb();const ref=F.doc(db,'users',user().uid);let won=null;
+  try{won=await F.runTransaction(db,async tx=>{const s=await tx.get(ref);if(!s.exists())throw new Error('Profile missing');
+    const arr=Array.isArray(s.data().claimedGlobalMailIds)?s.data().claimedGlobalMailIds.map(String):[];
+    const add=ids.filter(id=>!arr.includes(id));if(add.length)tx.update(ref,{claimedGlobalMailIds:arr.concat(add).slice(-500)});
+    arr.forEach(x=>G9.claimed.add(x));return add})}
+  catch(e){if(e&&e.code==='permission-denied'){won=ids.filter(id=>!isClaimed(id))}else throw e}   // rules refuse the field → cloud-save ledger only
+  ids.forEach(id=>G9.claimed.add(id));saveClaimed();
+  if(!won.length){say('Already claimed');return}
+  const got=[];
+  for(const id of won){const m=mine().find(x=>x.mailId===id);if(!m)continue;got.push(...grant(m.rewards))}
+  ui('equip');try{AudioManager.sting('win')}catch(e){}
+  say(got.length?'📬 Claimed · '+got.join(' · '):'📬 Mail marked as read');try{FB7.save(true)}catch(e){}
+ }catch(e){say('⚠ Claim failed · '+errTxt(e)+' · try again online')}finally{G9.busy=false;render()}}
+G9.claim=claim;
+
+// ---------------------------------------------------------------- player UI: section inside the existing MAILBOX
+const CROWN='<svg viewBox="0 0 48 48"><path d="M6 36 9 14l9 9 6-13 6 13 9-9 3 22z" fill="#ffd23a" stroke="#fff3b0" stroke-width="1.5" stroke-linejoin="round"/><rect x="7" y="37" width="34" height="5" rx="1.5" fill="#d8900e"/><circle cx="24" cy="27" r="3" fill="#b45cff"/></svg>';
+function chips(r){const a=[];if(r.coins)a.push(`<i class="g9c go">+${fmt(r.coins)} GOLD</i>`);if(r.diamonds)a.push(`<i class="g9c di">+${fmt(r.diamonds)} 💎</i>`);
+ if(r.revivalCoins)a.push(`<i class="g9c rc">+${fmt(r.revivalCoins)} REVIVAL COIN${r.revivalCoins>1?'S':''}</i>`);
+ r.med.forEach((n,i)=>{if(n)a.push(`<i class="g9c md">+${n} ${MEDN[i]}</i>`)});
+ if(r.item){const it=T(()=>(window.CHX||[]).find(x=>x.id===r.item));a.push(`<i class="g9c it">🎁 ${esc(it?it.n:r.item)}</i>`)}return a.join('')}
+const when=t=>{try{return new Date(t).toLocaleString(undefined,{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}catch(e){return''}};
+function section(){const L=mine();if(!L.length)return'';const u=unclaimed().length;
+ const row=m=>{const done=isClaimed(m.mailId),rw=hasRw(m.rewards);
+  return`<div class="mbe g9e${done?' done':''}" style="--rc:#ffd23a"><span class="ic">${CROWN}</span><span class="tx"><b>${esc(m.title)}</b>
+  <small>${m.to?'👤 PERSONAL':'🌐 GLOBAL'} · from [GM] ${esc(m.from)} · ${when(m.sentAt)}</small>${m.body?`<p class="g9b">${esc(m.body)}</p>`:''}${rw?`<div class="g9cs">${chips(m.rewards)}</div>`:''}</span>
+  ${done?`<button class="cl" disabled>✔ ${rw?'CLAIMED':'READ'}</button>`:`<button class="cl" data-g9="${esc(m.mailId)}"${G9.busy?' disabled':''}>${rw?'CLAIM':'OK'}</button>`}</div>`};
+ return`<div id="g9box"><div class="g9h"><b>👑 GM MAIL</b><small>${u} UNCLAIMED</small><span class="sp"></span>${u>1?`<button class="g9all" data-g9all="1"${G9.busy?' disabled':''}>CLAIM ALL GM MAIL (${u})</button>`:''}</div><div class="mbl">${L.map(row).join('')}</div></div>`}
+let drawing=false;
+function inject(){const d=$('mbx');if(!d)return;const bd=d.querySelector('.bd');if(!bd)return;drawing=true;
+ try{const old=$('g9box');if(old)old.remove();const h=section();if(h){bd.insertAdjacentHTML('afterbegin',h);const em=bd.querySelector('.mbempty');if(em)em.style.display='none'}}finally{drawing=false}}
+function badge(){try{const b=$('mlb');if(!b)return;const n=MAILBOX.unclaimed(),e=b.querySelector('.mbn');if(!e)return;e.textContent=n>99?'99+':n;e.classList.toggle('on',n>0)}catch(e){}}
+function render(){inject();badge()}
+G9.render=render;
+try{const _u=MAILBOX.unclaimed;MAILBOX.unclaimed=function(){return(+_u.apply(this,arguments)||0)+unclaimed().length}}catch(e){}
+function hookMbx(){const d=$('mbx');if(!d||d._g9)return!!d;d._g9=1;
+ new MutationObserver(()=>{if(!drawing&&!$('g9box'))inject()}).observe(d,{childList:true});
+ new MutationObserver(()=>{if(d.classList.contains('on')){inject();fetchMail(true)}}).observe(d,{attributes:true,attributeFilter:['class']});
+ d.addEventListener('click',e=>{const b=e.target.closest('[data-g9],[data-g9all]');if(!b||b.disabled)return;e.stopPropagation();ui('tap');
+  if(b.dataset.g9all)claim(unclaimed().map(m=>m.mailId));else claim([b.dataset.g9])});return true}
+if(!hookMbx()){const iv=setInterval(()=>{if(hookMbx())clearInterval(iv)},1000)}
+
+// login → fetch now · lobby → refresh every 60 s
+let lastU='';
+setInterval(()=>{const u=user(),id=u?u.uid:'';if(G9.claimedFor!==String(id))loadClaimed();if(id!==lastU){lastU=id;G9.fetchT=0;G9.seen=new Set();if(!id){G9.mails=[];render()}else fetchMail(true)}
+ else if(id&&!T(()=>G.on)&&T(()=>getComputedStyle($('ov')).display!=='none')&&Date.now()-G9.fetchT>60000)fetchMail(false);badge()},2000);
+
+// ================================================================= GM PANEL: GM MAILBOX section
+function gmStyle(){const st=document.createElement('style');st.id='v90gmcss';st.textContent=`
+#gmp textarea{flex:1;min-width:120px;width:100%;box-sizing:border-box;padding:9px 10px;border-radius:7px;border:1px solid rgba(232,196,106,.6);background:#0a0806;color:#fff;font:600 13.5px system-ui,sans-serif;resize:vertical}
+#gmp select{flex:1;min-width:140px;padding:9px 10px;border-radius:7px;border:1px solid rgba(232,196,106,.6);background:#0a0806;color:#fff;font:700 13px system-ui,sans-serif}
+#g90 .seg{display:flex;gap:6px}#g90 .seg button{flex:1}#g90 .seg button.on{background:linear-gradient(180deg,#fff1b8,#e6b54a 55%,#a8761e);color:#1a0b00;border-color:#fff0b0}
+#g90 .rwg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0}#g90 .rwg label{display:flex;flex-direction:column;gap:3px;font:800 10px system-ui,sans-serif;letter-spacing:1px;color:#ffe08a}
+#g90 .rwg input{min-width:0;padding:8px 9px}
+@media (max-width:520px){#g90 .rwg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#g90send{flex:1;min-height:46px;font-size:13px!important}#g90send[disabled]{opacity:.5}
+#g90l .gi{display:flex;gap:8px;align-items:flex-start;margin:5px 0;padding:7px 9px;border-radius:8px;border:1px solid rgba(232,196,106,.25);background:rgba(255,255,255,.03)}
+#g90l .gi div{flex:1;min-width:0}#g90l .gi b{display:block;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#g90l .gi small{display:block;opacity:.7}
+#g90l .gi button{flex:none}
+#g90 .hint{font-size:11px;opacity:.7;margin:2px 0 4px}
+/* player mailbox section */
+#g9box{margin-bottom:10px}#g9box .g9h{display:flex;align-items:center;gap:8px;margin:0 0 6px;font:900 12px system-ui,sans-serif;letter-spacing:1.5px;color:#ffe08a}
+#g9box .g9h small{color:#a89c88;letter-spacing:1px}#g9box .g9h .sp{flex:1}
+#g9box .g9all{padding:7px 12px;border-radius:7px;border:1px solid #fff3c4;background:linear-gradient(180deg,#fff4c2,#f5c542 55%,#c99320);color:#2a1a05;font:900 10.5px system-ui;letter-spacing:.08em}
+#g9box .mbl{display:flex;flex-direction:column;gap:6px}
+.g9e{align-items:flex-start!important}.g9e .tx b{white-space:normal!important}.g9e .ic{width:44px!important;height:44px!important;padding:4px;box-sizing:border-box}
+.g9b{margin:5px 0 0;font:600 12px/1.4 system-ui,sans-serif;color:#efe4cc;white-space:pre-wrap;word-break:break-word}
+.g9cs{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.g9c{font:900 9.5px system-ui;letter-spacing:.06em;padding:3px 7px;border-radius:4px;font-style:normal;background:#2a2418;color:#ffe08a;border:1px solid #ffd23a55}
+.g9c.di{color:#9fe6ff;border-color:#5fd0ff66}.g9c.rc{color:#ffd23a}.g9c.md{color:#8dffb0;border-color:#4ad66d66}.g9c.it{color:#f0c8ff;border-color:#b45cff77}
+.g9e .cl{align-self:center}`;document.head.appendChild(st)}
+const MODE={v:'all'};
+function gmBuild(){const bx=document.querySelector('#gmp .bx');if(!bx||$('g90'))return!!$('g90');gmStyle();
+ const items=T(()=>(window.CHX||[]).map(x=>`<option value="${esc(x.id)}">${esc(x.n)} · ${esc(x.cat||'')}</option>`).join(''))||'';
+ const s=document.createElement('div');s.className='sec';s.id='g90';
+ s.innerHTML=`<b>📬 GM MAILBOX</b>
+<div class="rw seg"><button type="button" class="g s on" data-m="all">🌐 ALL PLAYERS</button><button type="button" class="g s" data-m="one">👤 SINGLE UID</button></div>
+<div class="rw" id="g90one" style="display:none"><input id="g90uid" inputmode="numeric" maxlength="6" placeholder="Player 6-digit UID"><button type="button" class="g s" id="g90use">USE SEARCHED PLAYER</button></div>
+<div class="rw"><input id="g90t" maxlength="60" placeholder="Subject / Title"></div>
+<div class="rw"><textarea id="g90b" maxlength="600" rows="3" placeholder="Message body"></textarea></div>
+<div class="hint">REWARDS (leave 0 for a message without rewards)</div>
+<div class="rwg"><label>GOLD (COINS)<input id="g90c" inputmode="numeric" placeholder="0"></label><label>DIAMONDS<input id="g90d" inputmode="numeric" placeholder="0"></label><label>REVIVAL COINS<input id="g90r" inputmode="numeric" placeholder="0"></label>
+<label>MED SERUM I<input id="g90m0" inputmode="numeric" placeholder="0"></label><label>MED SERUM II<input id="g90m1" inputmode="numeric" placeholder="0"></label><label>MED SERUM III<input id="g90m2" inputmode="numeric" placeholder="0"></label></div>
+<div class="rw"><select id="g90it"><option value="">No exclusive item</option>${items}</select></div>
+<div class="rw"><button type="button" class="g p" id="g90send">📨 SEND TO ALL PLAYERS (GLOBAL MAIL)</button></div>
+<div id="g90l"></div>`;
+ const msg=$('gmpmsg');bx.insertBefore(s,msg||null);
+ s.querySelectorAll('input,textarea,select').forEach(el=>{['keydown','keyup','keypress'].forEach(n=>el.addEventListener(n,e=>e.stopPropagation()))});
+ s.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{MODE.v=b.dataset.m;s.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x===b));
+  $('g90one').style.display=MODE.v==='one'?'':'none';$('g90send').textContent=MODE.v==='one'?'📨 SEND TO THIS UID':'📨 SEND TO ALL PLAYERS (GLOBAL MAIL)';
+  if(MODE.v==='one'&&!$('g90uid').value)useSel()});
+ const useSel=()=>{const u=T(()=>GML.sel.u);if(u&&u.uid)$('g90uid').value=String(u.uid);else gmMsg2('Search a player above first, or type a UID')};
+ $('g90use').onclick=useSel;$('g90send').onclick=send;
+ new MutationObserver(()=>{if($('gmp').classList.contains('on'))gmList()}).observe($('gmp'),{attributes:true,attributeFilter:['class']});
+ return true}
+function gmMsg2(t){try{gmMsg(t)}catch(e){const m=$('gmpmsg');if(m)m.textContent=t}}
+async function gmDocList(){const{F,db}=fb();const ref=F.doc(db,'users',user().uid);const s=await F.getDoc(ref);return{ref,list:s.exists()?listOf(s.data()):[]}}
+// write: field globalMail (transaction) + mirror in the cloud save snapshot
+async function gmWrite(mut){const{F,db}=fb();const ref=F.doc(db,'users',user().uid);let out=null;
+ try{await F.runTransaction(db,async tx=>{const s=await tx.get(ref);const L=s.exists()?listOf(s.data()):[];out=mut(L).slice(0,MAXM);tx.update(ref,{globalMail:out,globalMailAt:Date.now()})});G9.fieldOk=true}
+ catch(e){if(!(e&&e.code==='permission-denied'))throw e;G9.fieldOk=false;const r=await gmDocList();out=mut(r.list).slice(0,MAXM)}
+ try{let o=out;while(o.length&&JSON.stringify({m:o}).length>55000)o=o.slice(0,-1);localStorage.setItem(LKEY,JSON.stringify({m:o}))}catch(e){}
+ try{FB7.save(true)}catch(e){}
+ return out}
+let sendLock=0;
+async function send(){if(!gmOk()){gmMsg2('⚠ GM account must be logged in and verified');return}if(Date.now()-sendLock<3000)return;
+ const title=($('g90t').value||'').trim().slice(0,60),body=($('g90b').value||'').trim().slice(0,600);
+ const rewards={coins:int($('g90c').value,0,LIM.coins),diamonds:int($('g90d').value,0,LIM.diamonds),revivalCoins:int($('g90r').value,0,LIM.revivalCoins),
+  med:[0,1,2].map(i=>int($('g90m'+i).value,0,LIM.med)),item:$('g90it').value||''};
+ if(!title){gmMsg2('Enter a Subject / Title');$('g90t').focus();return}
+ let to='';if(MODE.v==='one'){to=($('g90uid').value||'').trim();if(!/^\d{6}$/.test(to)){gmMsg2('Enter a valid 6-digit UID');return}}
+ const mailId='gm_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8);
+ const rec=clean({mailId,title,body,to,from:T(()=>nick())||'GM',sentAt:Date.now(),rewards});
+ sendLock=Date.now();const b=$('g90send');b.disabled=true;gmMsg2('Sending…');
+ try{await gmWrite(L=>[rec].concat(L.filter(m=>m.mailId!==rec.mailId)));
+  const t=(to?'Mail sent to UID '+to:'Global mail sent to ALL players')+(hasRw(rec.rewards)?' · with rewards':'');
+  gmMsg2('✓ '+t+(G9.fieldOk?'':' (saved via cloud save)'));say('📨 '+t);ui('equip');
+  ['g90t','g90b','g90c','g90d','g90r','g90m0','g90m1','g90m2'].forEach(id=>$(id).value='');$('g90it').value='';
+  G9.fetchT=0;fetchMail(true);gmList()}
+ catch(e){gmMsg2('⚠ '+errTxt(e))}finally{setTimeout(()=>{b.disabled=false},1500)}}
+async function gmList(){const box=$('g90l');if(!box)return;if(!gmOk()){box.innerHTML='';return}
+ try{const{list}=await gmDocList();
+  box.innerHTML=list.length?'<div class="hint">SENT MAIL ('+list.length+'/'+MAXM+') · RECALL removes it for players who have not claimed it yet</div>'+list.slice(0,12).map(m=>`<div class="gi"><div><b>${esc(m.title)}</b><small>${m.to?'👤 UID '+esc(m.to):'🌐 ALL PLAYERS'} · ${when(m.sentAt)} · ${esc(m.mailId)}</small>${hasRw(m.rewards)?`<div class="g9cs">${chips(m.rewards)}</div>`:''}</div><button type="button" class="g s" data-rc="${esc(m.mailId)}">RECALL</button></div>`).join(''):'<div class="hint">No mail sent yet.</div>';
+  box.querySelectorAll('[data-rc]').forEach(b=>b.onclick=async()=>{const id=b.dataset.rc;b.disabled=true;
+   try{await gmWrite(L=>L.filter(m=>m.mailId!==id));gmMsg2('✓ Mail recalled');G9.fetchT=0;fetchMail(true);gmList()}catch(e){gmMsg2('⚠ '+errTxt(e));b.disabled=false}})}
+ catch(e){box.innerHTML='<div class="hint">⚠ '+esc(errTxt(e))+'</div>'}}
+if(!gmBuild()){const iv=setInterval(()=>{if(gmBuild())clearInterval(iv)},1500)}
+console.log('[v90] revive panel fix · GM MAILBOX global mail ready');
 })();
 </script>
 
