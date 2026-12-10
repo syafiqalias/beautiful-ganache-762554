@@ -544,6 +544,85 @@ if(typeof window!='undefined')window.RK76=RK;if(typeof module!='undefined')modul
  R.cv=false;try{const im=R.img(0),chk=()=>{try{const c=document.createElement('canvas');c.width=c.height=8;const x=c.getContext('2d');x.drawImage(im,0,0,8,8);x.getImageData(0,0,1,1);R.cv=true}catch(e){R.cv=false}};if(im.complete&&im.naturalWidth)chk();else im.addEventListener('load',chk);for(let r=1;r<10;r++)R.img(r)}catch(e){}
 })();
 </script>
+<script id="rk160">
+/* ===== v93: 5 elite rank emblems (LV 61-160) — Marshal, Grand Marshal, Sovereign, Immortal, Supreme Overlord ===== */
+(function(){
+'use strict';
+if(!window.RK76)return;const R=RK76;
+const COL=['#FFD700','#00E5FF','#B388FF','#FF1744','#FF80AB'],COL2=['#fff3a0','#b9f6ff','#e6d6ff','#ff8a65','#FFE57F'];
+const mir=s=>`<g transform="translate(200 0) scale(-1 1)">${s}</g>`;
+// swept feather wing (left side); n feathers from shoulder
+function wing(n,x0,y0,tipX,tipY,fill,stroke,spread){let s='';for(let i=0;i<n;i++){const t=i/(n-1||1),tx=tipX+t*(spread||34),ty=tipY+t*74,by=y0+t*34;
+ s+=`<path d="M${x0} ${by-6}L${tx} ${ty}L${tx+13} ${ty+12}L${x0} ${by+12}Z" fill="${fill}" stroke="${stroke}" stroke-width="1.3" stroke-linejoin="round"/>`}return s}
+function pair(sf){return sf+mir(sf)}
+const SH='M64 40H136L148 52V108C148 138 124 156 100 172C76 156 52 138 52 108V52Z';
+const SH2='M70 47H130L140 57V108C140 132 120 148 100 162C80 148 60 132 60 108V57Z';
+function star(cx,cy,r,fill){let p='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.42:r;p+=(i?'L':'M')+(cx+Math.cos(a)*q).toFixed(1)+' '+(cy+Math.sin(a)*q).toFixed(1)}return`<path d="${p}Z" fill="${fill}" stroke="#5a3a00" stroke-width="1" stroke-linejoin="round"/>`}
+const G=(id,stops,x2,y2)=>`<linearGradient id="${id}" x1="0" y1="0" x2="${x2||0}" y2="${y2==null?1:y2}">${stops.map((c,i)=>`<stop offset="${(i/(stops.length-1)).toFixed(2)}" stop-color="${c}"/>`).join('')}</linearGradient>`;
+const RG=(id,c,o)=>`<radialGradient id="${id}"><stop offset="0" stop-color="${c}" stop-opacity="${o||.85}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`;
+const FLT=`<filter id="bl" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3.2"/></filter><filter id="bs" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="1.5"/></filter>`;
+const crown=(f,s)=>`<path d="M72 36L78 12L90 26L100 6L110 26L122 12L128 36Z" fill="${f}" stroke="${s}" stroke-width="1.5" stroke-linejoin="round"/><circle cx="78" cy="12" r="3" fill="#fff"/><circle cx="100" cy="6" r="3.4" fill="#fff"/><circle cx="122" cy="12" r="3" fill="#fff"/><rect x="72" y="34" width="56" height="6" rx="2" fill="${f}" stroke="${s}" stroke-width="1.2"/>`;
+const hex=(cx,cy,r)=>{let p='';for(let i=0;i<6;i++){const a=Math.PI/6+i*Math.PI/3;p+=(i?'L':'M')+(cx+Math.cos(a)*r).toFixed(1)+' '+(cy+Math.sin(a)*r).toFixed(1)}return p+'Z'};
+const ART=[
+ // 10 · MARSHAL — gold armored shield, 3 glowing stars, gold side wings
+ ()=>({d:G('gw',['#fff6c8','#ffd700','#b07a12','#6e4a06'],1,1)+G('gs',['#ffe98a','#ffd700','#8a5a08'])+RG('gl','#FFD700',.7)+FLT+G('fd',['#2a2208','#0e0b03']),
+  b:`<ellipse cx="100" cy="108" rx="92" ry="84" fill="url(#gl)" opacity=".55"/>`+pair(wing(5,56,92,10,46,'url(#gw)','#4a3004',22))+
+   `<path d="${SH}" fill="#2a1a02" stroke="#000" stroke-width="2"/><path d="${SH}" fill="url(#gs)" transform="translate(100 108) scale(.97) translate(-100 -108)"/><path d="${SH2}" fill="url(#fd)" stroke="#ffe58a" stroke-width="1.6"/>`+
+   `<path d="M100 56V150M64 96H136" stroke="#ffd700" stroke-width="1" opacity=".25"/>`+
+   `<g filter="url(#bl)" opacity=".9">${star(66,98,13,'#ffd700')}${star(134,98,13,'#ffd700')}${star(100,78,17,'#ffd700')}</g>`+star(100,78,17,'#ffe566')+star(68,102,12,'#ffd700')+star(132,102,12,'#ffd700')+
+   `<path d="M78 126Q100 140 122 126L122 134Q100 150 78 134Z" fill="#ffd700" stroke="#5a3a00" stroke-width="1"/>`}),
+ // 11 · GRAND MARSHAL — platinum tactical crest, cyan energy blades, cyan core crystal
+ ()=>({d:G('pl',['#ffffff','#dfe6ee','#9aa4b2','#59606b'],1,1)+G('fd',['#1c2128','#07090c'])+RG('gl','#00E5FF',.75)+FLT+G('bl2',['#e0ffff','#00E5FF','#007c99']),
+  b:`<ellipse cx="100" cy="108" rx="94" ry="86" fill="url(#gl)" opacity=".4"/>`+
+   pair(`<path d="M52 150L14 52L22 48L70 128Z" fill="url(#bl2)" stroke="#e8ffff" stroke-width="1.2" stroke-linejoin="round"/><path d="M52 150L14 52" stroke="#fff" stroke-width="1.4" opacity=".9"/><path d="M46 36L18 30L36 56Z" fill="url(#bl2)"/>`)+
+   `<g filter="url(#bl)" opacity=".8">${pair(`<path d="M52 150L14 52L22 48L70 128Z" fill="#00E5FF"/>`)}</g>`+
+   `<path d="M100 28L148 46V104C148 136 124 156 100 174C76 156 52 136 52 104V46Z" fill="#14171c" stroke="#000" stroke-width="2"/><path d="M100 30L146 47V104C146 134 123 153 100 171C77 153 54 134 54 104V47Z" fill="url(#pl)"/>`+
+   `<path d="M100 40L136 54V104C136 128 118 144 100 158C82 144 64 128 64 104V54Z" fill="url(#fd)" stroke="#00E5FF" stroke-width="1.5"/>`+
+   `<path d="M72 64H128M72 144L100 126L128 144" stroke="#9aa4b2" stroke-width="2" fill="none"/>`+
+   `<path d="M100 66L120 100L100 138L80 100Z" fill="#00E5FF" opacity=".9" filter="url(#bl)"/><path d="M100 66L120 100L100 138L80 100Z" fill="url(#bl2)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><path d="M100 66L100 138M80 100H120" stroke="#fff" stroke-width="1" opacity=".7"/>`}),
+ // 12 · SOVEREIGN — gold/violet winged emblem, crown, hex core, lightning
+ ()=>({d:G('gw',['#fff3a0','#ffd700','#a8780e'],1,1)+G('vw',['#d9c2ff','#8e55e8','#3a1c80'],1,1)+RG('gl','#B388FF',.8)+FLT+G('fd',['#2c1860','#0d0620']),
+  b:`<ellipse cx="100" cy="110" rx="94" ry="84" fill="url(#gl)" opacity=".5"/>`+
+   pair(wing(5,56,96,8,50,'url(#vw)','#2b1060',22)+wing(5,58,92,26,58,'url(#gw)','#4a3004',18).replace(/stroke-width="1.3"/g,'stroke-width="1"'))+
+   `<path d="${SH}" fill="#2a1a02" stroke="#000" stroke-width="2"/><path d="${SH}" fill="url(#gw)" transform="translate(100 108) scale(.97) translate(-100 -108)"/><path d="${SH2}" fill="url(#fd)" stroke="#ffd700" stroke-width="1.6"/>`+
+   `<path d="M66 70L82 86L74 92L92 112M134 70L118 86L126 92L108 112" stroke="#d9c2ff" stroke-width="2.4" fill="none" stroke-linejoin="round" filter="url(#bs)"/>`+
+   `<path d="${hex(100,104,30)}" fill="#B388FF" filter="url(#bl)" opacity=".9"/><path d="${hex(100,104,28)}" fill="url(#vw)" stroke="#ffd700" stroke-width="2.4"/><path d="${hex(100,104,15)}" fill="#f1e6ff" stroke="#ffd700" stroke-width="1.4"/>`+crown('url(#gw)','#4a3004')}),
+ // 13 · IMMORTAL — dark crimson/black dragon-winged crest, glowing eyes, fiery aura
+ ()=>({d:G('dw',['#7a0c18','#2a0509','#0b0204'],1,1)+G('ds',['#3a0a10','#0c0204'])+RG('fa','#ff5722',.85)+RG('eye','#ffeb3b',1)+FLT,
+  b:`<ellipse cx="100" cy="112" rx="96" ry="88" fill="url(#fa)" opacity=".55"/>`+
+   `<g filter="url(#bs)" opacity=".95"><path d="M100 188C70 170 62 150 70 130C56 138 44 134 38 124C52 120 58 108 54 94C46 98 38 94 30 84C46 80 56 66 60 50C70 66 80 80 100 86C120 80 130 66 140 50C144 66 154 80 170 84C162 94 154 98 146 94C142 108 148 120 162 124C156 134 144 138 130 130C138 150 130 170 100 188Z" fill="#ff3d00" opacity=".55"/></g>`+
+   pair(`<path d="M62 100L10 40L30 58L22 30L46 56L48 24L64 62Z" fill="url(#dw)" stroke="#ff1744" stroke-width="1.8" stroke-linejoin="round"/><path d="M60 112L4 96L32 100L12 120L40 112L26 138L58 120Z" fill="url(#dw)" stroke="#ff1744" stroke-width="1.8" stroke-linejoin="round"/><path d="M60 100L28 50M58 112L18 112" stroke="#ff5252" stroke-width="1" opacity=".7"/>`)+
+   `<path d="M100 22L124 36L150 38V104C150 136 126 156 100 174C74 156 50 136 50 104V38L76 36Z" fill="#050102" stroke="#ff1744" stroke-width="2.4" stroke-linejoin="round"/><path d="M100 34L120 46L140 48V104C140 130 120 146 100 162C80 146 60 130 60 104V48L80 46Z" fill="url(#ds)" stroke="#8c0f18" stroke-width="1.4"/>`+
+   `<path d="M100 44V78M84 56L100 70L116 56" stroke="#ff1744" stroke-width="2" fill="none"/>`+
+   `<path d="M70 84L94 98L72 104Z M130 84L106 98L128 104Z" fill="#ff1744" stroke="#000" stroke-width="1"/><ellipse cx="82" cy="96" rx="12" ry="7" fill="url(#eye)" filter="url(#bs)"/><ellipse cx="118" cy="96" rx="12" ry="7" fill="url(#eye)" filter="url(#bs)"/><path d="M72 98L90 93L90 99Z M128 98L110 93L110 99Z" fill="#ff6a00"/>`+
+   `<path d="M84 128L100 148L116 128L100 136Z" fill="#ff1744"/><path d="M92 112L100 124L108 112" stroke="#ff8a50" stroke-width="2" fill="none"/>`}),
+ // 14 · SUPREME OVERLORD — radiant celestial multi-winged emblem, diamond prism, divine glow
+ ()=>({d:G('cw',['#ffffff','#ffd6e3','#ff80ab','#c2477a'],1,1)+G('gw',['#fff8d0','#ffe57f','#d9a21b'],1,1)+RG('dv','#FFE57F',.9)+RG('dp','#FF80AB',.6)+G('pr',['#ffffff','#ffd1e1','#ff80ab','#ffe57f','#ffffff'],1,1)+FLT+G('fd',['#4a1230','#14040e']),
+  b:`<circle cx="100" cy="106" r="96" fill="url(#dv)" opacity=".55"/><circle cx="100" cy="106" r="76" fill="url(#dp)" opacity=".5"/>`+
+   `<g stroke="#fff6c0" stroke-width="1.6" opacity=".6" stroke-linecap="round">${[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>{const a=i*Math.PI/6;return`<path d="M${(100+Math.cos(a)*80).toFixed(1)} ${(106+Math.sin(a)*74).toFixed(1)}L${(100+Math.cos(a)*98).toFixed(1)} ${(106+Math.sin(a)*92).toFixed(1)}"/>`}).join('')}</g>`+
+   pair(wing(4,56,70,6,24,'url(#cw)','#8a2f58',20)+wing(5,56,92,8,52,'url(#gw)','#7a5008',24)+wing(4,60,112,22,94,'url(#cw)','#8a2f58',18))+
+   `<path d="${SH}" fill="#3a2406" stroke="#000" stroke-width="2"/><path d="${SH}" fill="url(#gw)" transform="translate(100 108) scale(.97) translate(-100 -108)"/><path d="${SH2}" fill="url(#fd)" stroke="#fff3b0" stroke-width="1.6"/>`+
+   `<path d="M100 56L130 96L100 154L70 96Z" fill="#fff" opacity=".85" filter="url(#bl)"/><path d="M100 56L130 96L100 154L70 96Z" fill="url(#pr)" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M70 96H130M100 56L88 96L100 154L112 96Z" stroke="#fff" stroke-width="1.2" fill="none" opacity=".85"/><path d="M100 56L112 96H88Z" fill="#fff" opacity=".7"/>`+
+   `<path d="M100 38V50M92 44H108" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`})
+];
+function svg(r,o){o=o||{};const a=ART[r-10]();const vb=o.tab?'6 0 188 200':'6 18 188 182';let tab='';
+ if(o.tab)tab=`<path d="M84 6H116L121 11V28H79V11Z" fill="#0a0b0e" stroke="${COL[r-10]}" stroke-width="1.6"/><text x="100" y="24" text-anchor="middle" font-family="Arial Black,Impact,system-ui,sans-serif" font-weight="900" font-size="16" fill="${COL2[r-10]}">${r+1}</text>`;
+ return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}"><defs>${a.d}</defs>${tab}${a.b}</svg>`}
+const cache={},imgs=[];
+const oUrl=R.url,oImg=R.img,oHtml=R.html;
+R.svg10=svg;
+R.url=function(r,tab){r=r|0;if(r<10)return oUrl(r,tab);r=Math.min(14,r);const k=r+'|'+(tab?1:0);return cache[k]||(cache[k]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg(r,{tab})))};
+R.img=function(r){r=r|0;if(r<10)return oImg(r);r=Math.min(14,r);if(!imgs[r]&&typeof Image!='undefined'){const i=new Image();i.decoding='async';i.src=R.url(r,0);imgs[r]=i}return imgs[r]};
+R.html=function(r,sz,tab){r=r|0;if(r<10)return oHtml(r,sz,tab);r=Math.min(14,r);const h=Math.round(sz*(tab?200:182)/188);return`<i class="ins rk76 r${r}${tab?' t':''}" style="width:${sz}px;height:${h}px" aria-hidden="true"></i>`};
+R.n=15;
+let css='';for(let r=10;r<15;r++)css+=`.rk76.r${r}{background-image:url("${R.url(r,0)}")}.rk76.t.r${r}{background-image:url("${R.url(r,1)}")}.rk76.r${r}{filter:drop-shadow(0 0 4px ${COL[r-10]}aa) drop-shadow(0 1px 2px rgba(0,0,0,.7))}`;
+const st=document.createElement('style');st.id='rk160css';st.textContent=css;document.head.appendChild(st);
+// rank title colours (new elite tiers only; older ranks keep their existing look)
+window.rkCol=r=>r>=10?COL[Math.min(14,r)-10]:'';
+window.rkSty=r=>r>=10?`color:${COL[Math.min(14,r)-10]};text-shadow:0 0 8px ${COL[Math.min(14,r)-10]}99`:'';
+for(let r=10;r<15;r++)R.img(r);
+})();
+</script>
 <script>
 const $=id=>document.getElementById(id);
 const ENVM=[],_Me=THREE.Mesh,_Bx=THREE.BoxGeometry;THREE.NearestFilter=THREE.LinearFilter;
@@ -697,10 +776,11 @@ p.add(m);p.position.set(s*.3,1.55,.32);p.rotation.z=s*.45;p.userData.s=s}
 const bc=document.createElement('canvas');bc.width=384;bc.height=90;const bx=bc.getContext('2d'),bt=new THREE.CanvasTexture(bc),bub=new THREE.Sprite(new THREE.SpriteMaterial({map:bt,transparent:true,depthTest:false}));bub.scale.set(2.8,.66,1);bub.position.y=3.6;bub.visible=false;pm.add(bub);let talkT=0,talkCD=0;
 function talk(){return;if(!force&&talkCD>0)return;talkCD=3;talkT=2.4;bx.clearRect(0,0,384,90);bx.fillStyle='#fff';bx.strokeStyle='#222';bx.lineWidth=4;bx.fillRect(4,4,376,60);bx.strokeRect(4,4,376,60);bx.beginPath();bx.moveTo(176,64);bx.lineTo(192,86);bx.lineTo(208,64);bx.fill();bx.fillStyle='#222';bx.font='bold 30px sans-serif';bx.textAlign='center';bx.fillText(t,192,46);bt.needsUpdate=true;bub.visible=true}
 let LVL={lv:1,xp:0},fpp=false;try{const s=JSON.parse(localStorage.getItem('mk_lvl'));if(s&&s.lv)LVL=s}catch(e){}
-const need=l=>40+l*25,dm=()=>1+.03*(LVL.lv-1);
-function hud(){$('lv').textContent='Lv '+LVL.lv;$('xp').style.width=100*LVL.xp/need(LVL.lv)+'%'}
-function gain(n){LVL.xp+=n;let up=0;while(LVL.xp>=need(LVL.lv)){LVL.xp-=need(LVL.lv);LVL.lv++;up=1}
-if(up){P.hp=100;P.ar=Math.min(100,(P.ar||0)+25);spark(new THREE.Vector3(P.x,1.8+P.y,P.z),0xffd36a,40,7,1.1,.4);[600,800,1000,1300].forEach((f,i)=>tone('triangle',f,f*1.5,.18,.3,i*.09));tone('sine',220,880,1.2,.22);levelFx();onLevel();say('LEVEL UP! Lv '+LVL.lv);newGunCheck()}
+LVL.lv=Math.max(1,Math.min(160,Math.floor(+LVL.lv)||1));LVL.xp=Math.max(0,+LVL.xp||0);if(LVL.lv>=160)LVL.xp=0;
+const LVMAX=160,need=l=>{l=Math.max(1,+l||1);if(l<=60)return 40+l*25;const k=Math.min(l,LVMAX-1)-60;return Math.round(1540+35*k+.25*k*k)},dm=()=>1+.03*(LVL.lv-1);
+function hud(){$('lv').textContent='Lv '+LVL.lv+(LVL.lv>=LVMAX?' MAX':'');$('xp').style.width=(LVL.lv>=LVMAX?100:Math.min(100,100*LVL.xp/need(LVL.lv)))+'%'}
+function gain(n){const lv0=LVL.lv;if(lv0>=LVMAX){LVL.xp=0;try{localStorage.setItem('mk_lvl',JSON.stringify(LVL))}catch(e){}hud();return}LVL.xp+=n;let up=0;while(LVL.lv<LVMAX&&LVL.xp>=need(LVL.lv)){LVL.xp-=need(LVL.lv);LVL.lv++;up=1}if(LVL.lv>=LVMAX)LVL.xp=0;
+if(up){P.hp=100;P.ar=Math.min(100,(P.ar||0)+25);spark(new THREE.Vector3(P.x,1.8+P.y,P.z),0xffd36a,40,7,1.1,.4);[600,800,1000,1300].forEach((f,i)=>tone('triangle',f,f*1.5,.18,.3,i*.09));tone('sine',220,880,1.2,.22);levelFx();onLevel();say('LEVEL UP! Lv '+LVL.lv);newGunCheck();try{lvReward(lv0,LVL.lv)}catch(e){console.warn('lvReward',e)}}
 try{localStorage.setItem('mk_lvl',JSON.stringify(LVL))}catch(e){}hud()}
 function setView(f){fpp=f;pm.visible=!f;(f?C:pm).add(gun);gun.position.set(f?.27:.5,f?-.2:1.25,-.6);gun.scale.setScalar(f?1:1.3);if(SP)SP.g.scale.setScalar(f?.6:1)}
 hud();
@@ -1825,6 +1905,19 @@ function musMode(){return !G.on?'menu':(BOSS.on?'boss':'game')}
 function onStart(){SV.on=CFG.mode=='s';if(SV.on)svStart();G.streak=0;G.skc=0;G.shake=0;P.buf={rate:0,inf:0,dmg:0,chain:0};dualOff(true);PJ.forEach(j=>S.remove(j.s));PJ.length=0;CLOUDS.length=0;if(BOSS.on)endBoss(false,true);if(MAP!==MAPS[CFG.map])buildMap(CFG.map);spawnSet(true);G.bossT=0}
 function onDeath(){if(BOSS.on)endBoss(false,true);dualOff(true);G.streak=0}
 function onLevel(){updChips()}
+/* v93: level-up rewards (coins every level, diamonds every 10 levels from LV70) + celebratory banner */
+function lvCoins(l){return 40+l*6+Math.floor(l*l/40)}
+function lvDia(l){return l>=70&&l<=160&&l%10===0?20+(l-70)/10*5:0}
+function lvReward(a,b){let c=0,d=0,promo=-1;const r0=rankOf(a);for(let l=a+1;l<=b;l++){c+=lvCoins(l);d+=lvDia(l)}if(rankOf(b)>r0)promo=rankOf(b);
+ if(c)addCoins(c);if(d&&window.addDiamonds)window.addDiamonds(d);
+ lvBanner(b,promo,c,d,b-a);
+ try{window.FB7&&FB7.save&&FB7.save(true)}catch(e){}}
+function lvBanner(lv,promo,c,d,n){let e=document.getElementById('lvup93');
+ if(!e){const st=document.createElement('style');st.textContent='#lvup93{position:fixed;left:50%;top:14%;z-index:2147482000;transform:translate(-50%,-30px) scale(.9);opacity:0;pointer-events:none;display:flex;align-items:center;gap:12px;padding:10px 22px 10px 14px;border-radius:14px;background:linear-gradient(180deg,#1d1a10f2,#0a0905f2);border:1.5px solid var(--lc,#ffd23a);box-shadow:0 0 34px var(--lc,#ffd23a)66,inset 0 1px 0 #fff2;transition:all .4s cubic-bezier(.2,1.4,.4,1);color:#fff;font-family:system-ui,sans-serif}#lvup93.on{opacity:1;transform:translate(-50%,0) scale(1)}#lvup93 .lt{font-size:10px;letter-spacing:.3em;color:#bbb;font-weight:800}#lvup93 .ln{font-size:26px;font-weight:900;letter-spacing:.04em;line-height:1.1;color:var(--lc,#ffd23a);text-shadow:0 0 12px var(--lc,#ffd23a)88}#lvup93 .lr{font-size:12px;font-weight:900;letter-spacing:.12em;margin-top:1px}#lvup93 .lw{font-size:13px;font-weight:800;margin-top:4px;color:#ffe9a0}#lvup93 .lw span{margin-right:10px;white-space:nowrap}';document.head.appendChild(st);e=document.createElement('div');e.id='lvup93';document.body.appendChild(e)}
+ const r=rankOf(lv),col=(window.rkCol&&rkCol(r))||'#ffd23a';e.style.setProperty('--lc',col);
+ e.innerHTML=(promo>=0?insSVG(promo,64):'')+'<div><div class="lt">'+(promo>=0?'PROMOTED':'LEVEL UP')+(n>1?' ×'+n:'')+'</div><div class="ln">LEVEL '+lv+(lv>=LVMAX?' · MAX':'')+'</div>'+(promo>=0?'<div class="lr" style="color:'+col+'">'+RANKS[promo][1]+'</div>':'')+'<div class="lw"><span>🪙 +'+c.toLocaleString()+'</span>'+(d?'<span>💎 +'+d+'</span>':'')+'</div></div>';
+ e.classList.remove('on');void e.offsetWidth;e.classList.add('on');clearTimeout(lvBanner.h);lvBanner.h=setTimeout(()=>e.classList.remove('on'),promo>=0?4200:2800);
+ if(promo>=0&&promo>=10)try{[392,523,659,784,1047,1319,1568].forEach((f,i)=>tone('triangle',f,f,.35,.22,i*.1))}catch(_){}}
 function upExt(dt){const play=G.on&&!G.cine&&!G.dead&&!G.fin;if(G.on){upDead(dt);upInv(dt);upFin(dt)}
 if(play){upEnemies(dt);upPJ(dt);for(const k in P.buf)P.buf[k]=Math.max(0,P.buf[k]-dt);if(G.skc>0)G.skc-=dt;if(G.bossT>0){G.bossT-=dt;if(G.bossT<=0)startBoss()}
  for(let i=CLOUDS.length-1;i>=0;i--){const c=CLOUDS[i];c.t-=dt;c.k-=dt;if(Math.random()<.6)spark(c.p.clone().add(new THREE.Vector3((Math.random()-.5)*8,0,(Math.random()-.5)*8)),0x7dff4a,1,.5,1,.5);if(c.k<=0){c.k=.5;for(const o of bots){if(o.act&&o.hp>0&&!o.boss&&o.g.position.distanceTo(c.p)<5.5)dmgE(o,22,0,'s')}}if(c.t<=0)CLOUDS.splice(i,1)}
@@ -2372,7 +2465,7 @@ $('cpc').onclick=()=>{try{localStorage.setItem('mk_nick',($('cpn').value||'').re
 $('cpjb').onclick=()=>{try{localStorage.setItem('mk_nick',($('cpn').value||'').replace(/[^\w \-]/g,'').trim().slice(0,14)||nick())}catch(e){}cpJoin()};
 $('cps').onclick=cpStart;$('cpx').onclick=cpLeave;
 // ===================== v15: military ranks, killfeed, announcer =====================
-const RANKS=[[1,'RECRUIT'],[3,'PRIVATE'],[6,'CORPORAL'],[10,'SERGEANT'],[15,'STAFF SERGEANT'],[20,'LIEUTENANT'],[27,'CAPTAIN'],[35,'MAJOR'],[45,'COLONEL'],[60,'GENERAL']];
+const RANKS=[[1,'RECRUIT'],[3,'PRIVATE'],[6,'CORPORAL'],[10,'SERGEANT'],[15,'STAFF SERGEANT'],[20,'LIEUTENANT'],[27,'CAPTAIN'],[35,'MAJOR'],[45,'COLONEL'],[60,'GENERAL'],[61,'MARSHAL'],[81,'GRAND MARSHAL'],[101,'SOVEREIGN'],[121,'IMMORTAL'],[141,'SUPREME OVERLORD']];
 function rankOf(lv){lv=+lv||1;let r=0;for(let i=0;i<RANKS.length;i++)if(lv>=RANKS[i][0])r=i;return r}
 function starP(cx,cy,R){let d='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?R*.42:R;d+=(i?'L':'M')+(cx+Math.cos(a)*r).toFixed(2)+' '+(cy+Math.sin(a)*r).toFixed(2)}return d+'Z'}
 function insP(r){const Gd='#ffd23a',Sv='#e9eef5',Bz='#d08a4a',ch=y=>['M3 '+(y+5)+'L12 '+y+'L21 '+(y+5)+'V'+(y+8.2)+'L12 '+(y+3.2)+'L3 '+(y+8.2)+'Z',Gd];
@@ -2384,7 +2477,7 @@ function insSVG0(r,sz){return'<svg class="ins" viewBox="0 0 24 24" width="'+sz+'
 function insDraw(x,r,px,py,sz){try{const im=window.RK76&&RK76.cv&&RK76.img(r);if(im&&im.complete&&im.naturalWidth){const w=sz*1.22,h=w*182/188;x.drawImage(im,px+sz/2-w/2,py+sz/2-h/2,w,h);return}}catch(e){}insDraw0(x,r,px,py,sz)}
 function insDraw0(x,r,px,py,sz){if(!window.Path2D)return;x.save();x.translate(px,py);x.scale(sz/24,sz/24);x.lineWidth=1.2;x.strokeStyle='#000b';for(const p of insP(r)){const q=new Path2D(p[0]);x.fillStyle=p[1];x.fill(q);x.stroke(q)}x.restore()}
 if(ST.rk==null)ST.rk=rankOf(LVL.lv);if(CFG.annv==null)CFG.annv=1;
-function rankHud(){const r=rankOf(LVL.lv),h=$('rkh');if(h){h.innerHTML=insSVG(r,22);h.append(el('span',null,RANKS[r][1]))}const m=$('rkm');if(m){m.innerHTML=insSVG(r,22);m.append(el('b',null,RANKS[r][1]))}
+function rankHud(){const r=rankOf(LVL.lv),h=$('rkh');if(h){h.innerHTML=insSVG(r,22);{const sp=el('span',null,RANKS[r][1]);sp.style.cssText=window.rkSty?rkSty(r):'';h.append(sp)}}const m=$('rkm');if(m){m.innerHTML=insSVG(r,22);{const bb=el('b',null,RANKS[r][1]);bb.style.cssText=window.rkSty?rkSty(r):'';m.append(bb)}}
  if(r>ST.rk){ST.rk=r;saveST();promote(r)}else if(r<ST.rk){ST.rk=r;saveST()}}
 function promote(r){$('rkui').innerHTML=insSVG(r,60);$('rkun').textContent=RANKS[r][1];const e=$('rkup');e.classList.remove('on');void e.offsetWidth;e.classList.add('on');clearTimeout(promote.h);promote.h=setTimeout(()=>e.classList.remove('on'),3400);
  [523,659,784,1047,1319].forEach((f,i)=>tone('triangle',f,f,.3,.2,i*.11));vib([60,60,60,60,200]);setTimeout(()=>speak('Promoted. '+RANKS[r][1]),500)}
@@ -4829,7 +4922,7 @@ const ICO={games:'<path d="M5 19l9-9M19 19l-9-9M4 20l2-2M20 20l-2-2M13 5l6-1-1 6
 const icS=k=>`<svg viewBox="0 0 24 24">${ICO[k]}</svg>`;
 const fmtN=n=>(+n||0).toLocaleString('en-US');
 const hesc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function pfRank(lv){const r=RANKS[rankOf(lv)][1];let ic='';try{ic=insSVG(rankOf(lv),34)}catch(e){}return ic+`<b>${r} • LV. ${lv}</b>`}
+function pfRank(lv){const r=RANKS[rankOf(lv)][1];let ic='';try{ic=insSVG(rankOf(lv),34)}catch(e){}return ic+`<b style="${rkSty(rankOf(lv))}">${r} • LV. ${lv}</b>`}
 function pfStats(st){if(!st)return'';const kd=(st.k/Math.max(1,st.d||0)).toFixed(2);return`<div class="sg">
  <div class="sc">${icS('games')}<div><small>GAMES</small><b>${fmtN(st.g)}</b></div></div><div class="sc">${icS('wave')}<div><small>BEST WAVE</small><b>${fmtN(st.bw)}</b></div></div><div class="sc">${icS('kills')}<div><small>KILLS</small><b>${fmtN(st.k)}</b></div></div>
  <div class="sc">${icS('kd')}<div><small>K/D RATIO</small><b>${kd}</b></div></div><div class="sc">${icS('boss')}<div><small>BOSSES</small><b>${fmtN(st.bk)}</b></div></div><div class="sc">${icS('fav')}<div><small>FAV WEAPON</small><b class="sm">${hesc(st.fw||'—')}</b></div></div></div>`}
@@ -4852,7 +4945,7 @@ function pfRender(){const d=$('pf7');const mine=!PF.view;let body='';
  else if(PF.tab=='friends')body=`<div class="pbody"><div class="one"><div class="sh">Friend Requests</div><div class="list" id="pfrq"><div class="note">Loading…</div></div><div class="sh">Friends</div><div class="list" id="pffl"><div class="note">Loading…</div></div><div class="sh">Sent Requests</div><div class="list" id="pfsl"></div><div class="note" id="pfbn"></div></div></div>`;
  else body=`<div class="pbody"><div class="one"><div class="sbar"><div class="fld">🔍<input id="pfq2" maxlength="20" placeholder="Search by Username or UID" value="${hesc(PF.q||'')}"></div><button class="gbtn gold" id="pfqs2">SEARCH</button></div><div class="list" id="pfres"><div class="note">Type a name or UID and press SEARCH · players from online ranks and your co-op squads appear here</div></div></div></div>`;
  d.innerHTML=pfHead()+body;pfWire();}
-function pfRow(p,acts){const on=SocialService.online(p);return`<div class="fr" data-pid="${hesc(p.pid)}"><div class="mini">${avHTML(p.av)}</div><div class="fi"><b>${hesc(p.n)}</b><small>${insSVG(rankOf(p.lv),16)} ${RANKS[rankOf(p.lv)][1]} · LV ${p.lv} · UID ${hesc(p.pid)} · <span class="${on?'on-t':'off-t'}">${on?'Online':'Offline'}</span></small></div><div class="act">${acts}</div></div>`}
+function pfRow(p,acts){const on=SocialService.online(p);return`<div class="fr" data-pid="${hesc(p.pid)}"><div class="mini">${avHTML(p.av)}</div><div class="fi"><b>${hesc(p.n)}</b><small>${insSVG(rankOf(p.lv),16)} <span style="${rkSty(rankOf(p.lv))}">${RANKS[rankOf(p.lv)][1]}</span> · LV ${p.lv} · UID ${hesc(p.pid)} · <span class="${on?'on-t':'off-t'}">${on?'Online':'Offline'}</span></small></div><div class="act">${acts}</div></div>`}
 async function pfFriends(){const S=await SocialService.social();const me=PFS.pid,inR=!!(window.NET&&COOP.code);
  const rq=$('pfrq'),fl=$('pffl'),sl=$('pfsl');if(!rq)return;
  rq.innerHTML=S.incoming.length?S.incoming.map(p=>pfRow(p,`<button class="gbtn gold" data-a="acc">ACCEPT</button><button class="gbtn red" data-a="dec">DECLINE</button>`)).join(''):'<div class="note">No pending requests</div>';
@@ -4895,7 +4988,7 @@ function pfAvPick(){const a=$('pfav7');let sel=PFS.av;a.innerHTML=`<div class="b
  a.querySelector('#pfupb').onclick=()=>a.querySelector('#pfup').click();
  a.querySelector('#pfup').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),s=Math.min(im.width,im.height);x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,128,128);let u=c.toDataURL('image/jpeg',.82);if(u.length>9000)u=c.toDataURL('image/jpeg',.6);set(u)};im.onerror=()=>toast('Could not read that image');im.src=r.result};r.readAsDataURL(f)}}
 // ---- lobby rank/name pill opens the profile ----
-function pfPill(){const r=$('rkm');if(!r)return;r.classList.add('pfpill');r.innerHTML=`<span class="pfa">${avHTML(PFS.av)}</span><span class="pfn">${hesc(nick())}</span>${insSVG(rankOf(LVL.lv),20)}<b>${RANKS[rankOf(LVL.lv)][1]}</b>`}
+function pfPill(){const r=$('rkm');if(!r)return;r.classList.add('pfpill');r.innerHTML=`<span class="pfa">${avHTML(PFS.av)}</span><span class="pfn">${hesc(nick())}</span>${insSVG(rankOf(LVL.lv),20)}<b style="${rkSty(rankOf(LVL.lv))}">${RANKS[rankOf(LVL.lv)][1]}</b>`}
 {const r=$('rkm');if(r){r.addEventListener('click',()=>PF.open());r.setAttribute('role','button')}
  const lv=$('lvm');if(lv&&lv.parentNode){lv.parentNode.style.cursor='pointer';lv.parentNode.addEventListener('click',()=>PF.open())}}
 {const _u=updChips;updChips=function(){_u.apply(this,arguments);try{pfPill()}catch(e){}}}
@@ -5437,7 +5530,7 @@ function rk7tabs(fire){const r=$('rtab');if(!r)return;if(fire){r.innerHTML=RK7T.
 function rk7row(u,i,t){const me=FB7.me&&String(u.uid)===String(FB7.me.uid),gm=u.isGM===true||String(u.uid)==='000001',lv=rk7num(u.level)||1,s=u.stats||{},priv=u.privacy===false;
  const nm=hesc(String(u.username||'Player').slice(0,16)),v=rk7val(u,t),lab={k:'KILLS',w:'WAVE',lv:'LEVEL',bk:'BOSSES'}[t];
  return`<div class="rk7${me?' me':''}${i<3?' t'+i:''}" data-u="${hesc(u.uid||'')}"><span class="n7${i<3?' md':''}">${i<3?['🥇','🥈','🥉'][i]:'#'+(i+1)}</span><span class="a7">${avHTML(u.avatar||'b:0')}</span>
- <span class="i7"><b>${gm?GMEM:''}${gm?`<span class="gmn">${nm}</span>`:nm}${u.customTitle&&window.ttl7?ttl7(u.customTitle):''}</b><small>${insSVG(rankOf(lv),16)} ${hesc(RANKS[rankOf(lv)][1])} · LV ${lv} · UID ${hesc(u.uid||'—')}</small></span>
+ <span class="i7"><b>${gm?GMEM:''}${gm?`<span class="gmn">${nm}</span>`:nm}${u.customTitle&&window.ttl7?ttl7(u.customTitle):''}</b><small>${insSVG(rankOf(lv),16)} <span style="${rkSty(rankOf(lv))}">${hesc(RANKS[rankOf(lv)][1])}</span> · LV ${lv} · UID ${hesc(u.uid||'—')}</small></span>
  <span class="x7">${priv?'🔒 private':`WAVE ${rk7val(u,'w')?fmtN(rk7val(u,'w')):'—'}<br>KILLS ${fmtN(rk7num(s.k))}`}</span><span class="v7"><b>${priv&&t!='lv'?'—':(t=='w'&&!v?'—':fmtN(v))}</b><small>${lab}</small></span></div>`}
 {const _d=drawRank;drawRank=async function(){const L=$('rkl'),st=$('rks');let users=null;
   try{if(!window.FB7)throw 0;st.textContent='Loading players…';rk7tabs(true);L.innerHTML='<div class="rk empty">Loading leaderboard…</div>';users=await Promise.race([FB7.allUsers(),new Promise((_,rj)=>setTimeout(()=>rj(new Error('timeout')),10000))])}catch(e){users=null}
@@ -6906,7 +6999,7 @@ function paintCur(){let c=0;try{c=COINS}catch(e){}const cb=q('nxcn').querySelect
 function paintPf(){let n='',lv=1,av='b:0',g=false;try{n=nick();lv=LVL.lv;av=PFS.av;g=gm()}catch(e){}
  const clean=String(n).replace(/^\s*\[?\s*GM\s*\]?\s*/i,'').trim()||n;const k=clean+'|'+lv+'|'+String(av).slice(0,64)+String(av).length+'|'+g;if(k===pfKey)return;pfKey=k;
  let a='';try{a=avHTML(av)}catch(e){}q('nxpf').querySelector('.av').innerHTML=a;
- q('nxpf').querySelector('.nm').innerHTML=(g?'<i class="gm">GM</i>':'')+'<span>'+esc(clean.toUpperCase())+'</span>';q('nxpf').querySelector('small').textContent='LEVEL '+lv;try{const P=q('nxpf'),ri=rankOf(lv);let w=P.querySelector('.rk76w');if(!w){w=document.createElement('span');w.className='rk76w';P.appendChild(w)}w.innerHTML=insSVG(ri,46);w.title=RANKS[ri][1];P.querySelector('small').textContent=RANKS[ri][1]+' · LV '+lv}catch(e){}}
+ q('nxpf').querySelector('.nm').innerHTML=(g?'<i class="gm">GM</i>':'')+'<span>'+esc(clean.toUpperCase())+'</span>';q('nxpf').querySelector('small').textContent='LEVEL '+lv;try{const P=q('nxpf'),ri=rankOf(lv);let w=P.querySelector('.rk76w');if(!w){w=document.createElement('span');w.className='rk76w';P.appendChild(w)}w.innerHTML=insSVG(ri,46);w.title=RANKS[ri][1];{const sm=P.querySelector('small');sm.textContent=RANKS[ri][1]+' · LV '+lv;sm.style.cssText=rkSty(ri)}}catch(e){}}
 function nextReset(){const d=new Date(),t=new Date(d);t.setHours(24,0,0,0);while(t.getDay()!==1)t.setDate(t.getDate()+1);return t}
 function paintCd(){const ms=Math.max(0,nextReset()-Date.now()),s=Math.floor(ms/1000),D=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),x=s%60,p=v=>String(v).padStart(2,'0');q('nxcd').textContent=(D?D+'D ':'')+p(h)+':'+p(m)+':'+p(x)}
 function sync(){const on=!home.classList.contains('hide')&&ov.style.display!=='none'&&!ov.classList.contains('squad')&&!document.body.classList.contains('cpon');
@@ -8568,7 +8661,7 @@ window.rkLadder=function(){let m=document.getElementById('rk76lad');
  if(!m){m=document.createElement('div');m.id='rk76lad';m.setAttribute('role','dialog');document.body.appendChild(m);
   m.addEventListener('click',e=>{if(e.target===m||e.target.closest('.x')){m.classList.remove('on');try{AudioManager.ui('tap')}catch(_){}}})}
  let lv=1;try{lv=LVL.lv}catch(e){}const cur=rankOf(lv);
- m.innerHTML=`<div class="bx"><div class="hd"><div><b>MILITARY RANKS</b><small>CURRENT: ${RANKS[cur][1]} · LV ${lv}</small></div><button class="x" aria-label="Close">✕</button></div><div class="gr">${RANKS.map((q,i)=>`<div class="c${i==cur?' cur':''}${i>cur?' lk':''}${i>=8?' g':''}">${insSVG(i,96)}<b>${q[1]}</b><small>LV ${q[0]}</small></div>`).join('')}</div></div>`;
+ m.innerHTML=`<div class="bx"><div class="hd"><div><b>MILITARY RANKS</b><small>CURRENT: ${RANKS[cur][1]} · LV ${lv}</small></div><button class="x" aria-label="Close">✕</button></div><div class="gr">${RANKS.map((q,i)=>`<div class="c${i==cur?' cur':''}${i>cur?' lk':''}${i>=8?' g':''}"><span style="display:contents">${insSVG(i,96)}</span><b style="${rkSty(i)}">${q[1]}</b><small style="${rkSty(i)}">LV ${q[0]}${i<RANKS.length-1?'–'+(RANKS[i+1][0]-1):'–160'}</small></div>`).join('')}</div></div>`;
  m.classList.add('on')};
 // open from the profile rank field and from the badge on the lobby player card
 document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('.rkf,#nxpf .rk76w');if(!t)return;
