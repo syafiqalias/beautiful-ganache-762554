@@ -12576,6 +12576,497 @@ setInterval(()=>{if(!isPC()){document.body.classList.remove('ca87on');was=false;
 apply();
 })();
 </script>
+<style id="v89css">
+/* ===== v89: crouch / slide · PVP 1st-person · PVP loadout picker · FPS juice ===== */
+#hm89{position:fixed;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;z-index:44;pointer-events:none;opacity:0;--c:#fff;--g:rgba(0,0,0,0)}
+#hm89 i{position:absolute;left:50%;top:50%;width:2.6px;height:9px;margin:-4.5px 0 0 -1.3px;border-radius:1.3px;background:var(--c);box-shadow:0 0 2px rgba(0,0,0,.95),0 0 7px var(--g)}
+#hm89 i:nth-child(1){transform:rotate(45deg) translateY(-9px)}#hm89 i:nth-child(2){transform:rotate(135deg) translateY(-9px)}
+#hm89 i:nth-child(3){transform:rotate(225deg) translateY(-9px)}#hm89 i:nth-child(4){transform:rotate(315deg) translateY(-9px)}
+#hm89.go{animation:hm89 .24s ease-out forwards}#hm89.k.go{animation:hm89k .46s ease-out forwards}
+#hm89.cr{--c:#ffd24a;--g:#ffb000}#hm89.hs{--c:#ff3b30;--g:#ff3b30}#hm89.k{--c:#ff2a20;--g:#ffd24a}#hm89.dim{--c:rgba(255,255,255,.45)}
+#hm89.hs i,#hm89.k i{width:3px;height:11px;margin:-5.5px 0 0 -1.5px}
+@keyframes hm89{0%{opacity:1;transform:scale(1.4)}30%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.04)}}
+@keyframes hm89k{0%{opacity:1;transform:scale(1.8) rotate(0)}30%{opacity:1;transform:scale(1.15) rotate(0)}100%{opacity:0;transform:scale(1.25) rotate(8deg)}}
+body.cine #hm89,body.dead #hm89{display:none}
+/* crouch buttons (touch only; v87 PC mode hides them) */
+#cr89{display:none;width:58px;height:58px;right:calc(env(safe-area-inset-right,0px) + 196px);bottom:calc(env(safe-area-inset-bottom,0px) + 30px);flex-direction:column;gap:1px;color:#fff;
+ touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;cursor:pointer}
+#cr89.v89show{display:flex}
+#ph83 #ph89cr{display:none;width:56px;height:56px;flex-direction:column;gap:1px;right:calc(env(safe-area-inset-right,0px) + 200px);bottom:calc(env(safe-area-inset-bottom,0px) + 34px)}
+#ph83 #ph89cr.v89show{display:flex}
+#cr89 svg,#ph89cr svg{width:46%;height:46%;pointer-events:none}
+#cr89 span,#ph89cr span{font:900 7.5px/1 system-ui,sans-serif;letter-spacing:.1em;pointer-events:none}
+#cr89.on89,#ph83 #ph89cr.on89{background:radial-gradient(circle at 50% 35%,rgba(255,230,150,.85),rgba(222,160,36,.75) 58%,rgba(120,70,0,.7))!important;border-color:#fff0b0!important;
+ box-shadow:0 0 16px rgba(255,200,80,.8),inset 0 0 10px rgba(255,240,190,.55)!important;color:#2a1600}
+#cr89.sl89,#ph83 #ph89cr.sl89{animation:sl89 .36s ease-out}
+@keyframes sl89{0%{transform:scale(1.2);filter:brightness(1.6)}100%{transform:scale(1);filter:none}}
+#ph83 #ph89eye{display:none;width:40px;height:40px;border-radius:9px;left:calc(env(safe-area-inset-left,0px) + 102px);top:calc(env(safe-area-inset-top,0px) + 8px)}
+#ph83 #ph89eye.v89show{display:flex}
+#ph89eye svg{width:62%;height:62%;pointer-events:none}
+#ph89eye i{position:absolute;right:-4px;bottom:-4px;font:900 8px/12px system-ui;font-style:normal;letter-spacing:0;padding:0 3px;border-radius:4px;background:#f6dc8c;color:#1a1206;pointer-events:none}
+@media (hover:hover) and (pointer:fine){#ph83 #ph89cr.v89show,#ph83 #ph89eye.v89show{display:none}}
+body.pc87 #cr89,body.pc87 #ph89cr,body.pc87 #ph89eye{display:none!important}
+/* status pill + toast */
+#cs89{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 94px);transform:translateX(-50%);z-index:41;padding:3px 11px;border-radius:12px;background:rgba(10,8,14,.55);
+ border:1px solid rgba(246,220,140,.45);color:#f6dc8c;font:900 10px/1.4 system-ui,sans-serif;letter-spacing:.2em;pointer-events:none;opacity:0;transition:opacity .15s;white-space:nowrap}
+#cs89.on{opacity:1}#cs89.sl{color:#7df9ff;border-color:rgba(125,249,255,.65)}#cs89.ev{color:#9dff9d;border-color:rgba(157,255,157,.6)}
+body.cine #cs89,body.dead #cs89{display:none}
+#tt89{position:fixed;left:50%;top:22%;transform:translate(-50%,-6px);z-index:67;padding:7px 15px;border-radius:18px;background:rgba(10,8,14,.8);border:1px solid rgba(246,220,140,.55);
+ color:#f6dc8c;font:900 12px system-ui,sans-serif;letter-spacing:.16em;pointer-events:none;opacity:0;transition:opacity .18s,transform .18s;white-space:nowrap}
+#tt89.on{opacity:1;transform:translate(-50%,0)}
+/* PVP loadout picker */
+#pv83 .p83lo{display:none!important}
+.lo89prev{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}
+.lo89prev .ch{appearance:none;display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:9px;border:1px solid rgba(232,196,106,.45);background:linear-gradient(180deg,#1d1d24,#111116);
+ color:#f3e2b0;cursor:pointer;font:inherit;min-width:0;flex:1 1 170px;text-align:left}
+.lo89prev .ch:hover{border-color:#f6dc8c}
+.lo89prev .ch img{width:56px;height:28px;object-fit:contain;flex:none}
+.lo89prev .ch span{display:flex;flex-direction:column;min-width:0}
+.lo89prev .ch i{font:900 9px system-ui;font-style:normal;letter-spacing:.2em;color:#b9a77a}
+.lo89prev .ch b{font:900 12px system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lo89prev .go{flex:0 0 auto}
+#lo89{position:fixed;inset:0;z-index:66;display:none;align-items:center;justify-content:center;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#f1ecff;user-select:none;-webkit-user-select:none}
+#lo89.on{display:flex;animation:lo89in .2s ease}
+@keyframes lo89in{from{opacity:0}to{opacity:1}}
+#lo89 .bk{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(40,20,80,.5),rgba(4,3,10,.86))}
+#lo89 .pn{position:relative;width:min(980px,96vw);max-height:94vh;max-height:94dvh;display:flex;flex-direction:column;gap:10px;padding:12px 14px;box-sizing:border-box;border-radius:14px;
+ background:linear-gradient(170deg,rgba(38,22,79,.97),rgba(15,10,36,.98));border:1px solid rgba(154,116,255,.55);box-shadow:0 18px 60px rgba(0,0,0,.6),0 0 0 1px rgba(255,211,77,.12),inset 0 1px 0 rgba(255,255,255,.08)}
+#lo89 .hd{display:flex;align-items:center;gap:10px}
+#lo89 .tl{flex:1;min-width:0}
+#lo89 .tl b{display:block;font:900 clamp(15px,2.4vw,22px)/1.1 system-ui;letter-spacing:.14em}
+#lo89 .tl small{display:block;color:#a89cc8;font:700 11px/1.3 system-ui;letter-spacing:.05em;margin-top:2px}
+#lo89 .hd .ub-close{flex:none}
+#lo89 .sl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#lo89 .sl .s{appearance:none;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto auto;column-gap:10px;align-items:center;text-align:left;padding:7px 10px;border-radius:10px;cursor:pointer;
+ color:#f1ecff;background:rgba(10,6,24,.6);border:1px solid rgba(154,116,255,.35);font:inherit;min-width:0}
+#lo89 .sl .s i{grid-column:1/3;font:900 9.5px system-ui;font-style:normal;letter-spacing:.22em;color:#a89cc8}
+#lo89 .sl .s img,#lo89 .sl .s .ph{grid-row:2/4;width:64px;height:32px;object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
+#lo89 .sl .s b{font:900 13px system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lo89 .sl .s small{font:800 10px system-ui;letter-spacing:.14em;color:var(--wc)}
+#lo89 .sl .s.on{border-color:#ffd34d;background:linear-gradient(180deg,rgba(80,60,10,.55),rgba(30,20,4,.6));box-shadow:0 0 0 1px #ffd34d,0 0 18px rgba(255,200,60,.3)}
+#lo89 .sl .s.on i{color:#ffd34d}
+#lo89 .gr{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));grid-auto-rows:max-content;align-content:start;gap:8px;padding:2px}
+#lo89 .c{appearance:none;position:relative;display:flex;flex-direction:column;align-items:stretch;flex-shrink:0;gap:3px;padding:9px 8px 8px;border-radius:10px;cursor:pointer;text-align:left;font:inherit;color:#f1ecff;
+ background:linear-gradient(180deg,rgba(30,20,60,.92),rgba(12,8,28,.94));border:1px solid rgba(154,116,255,.3);transition:transform .12s,border-color .15s,box-shadow .15s;min-width:0;overflow:hidden}
+#lo89 .c::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--wc);opacity:.9}
+@media (hover:hover){#lo89 .c:hover{transform:translateY(-2px);border-color:rgba(255,211,77,.7)}}
+#lo89 .c:active{transform:scale(.98)}
+#lo89 .c img,#lo89 .c .ph{width:100%;height:46px;object-fit:contain;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))}
+#lo89 .c b{font:900 12px/1.15 system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lo89 .c small{font:700 9.5px/1.25 system-ui;color:#a89cc8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lo89 .c .tg{display:inline-block;font:900 8.5px/1 system-ui;letter-spacing:.12em;padding:2px 4px;border-radius:4px;margin-right:5px;background:var(--wc);color:#120a20}
+#lo89 .st{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;margin-top:2px}
+#lo89 .st span{display:flex;align-items:center;gap:4px}
+#lo89 .st em{font:800 8px system-ui;font-style:normal;letter-spacing:.08em;color:#8f84b4;width:24px;flex:none}
+#lo89 .st i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.1);position:relative;overflow:hidden}
+#lo89 .st i::after{content:"";position:absolute;left:0;top:0;bottom:0;width:calc(var(--v) * 100%);background:linear-gradient(90deg,#9a74ff,#ffd34d);border-radius:2px}
+#lo89 .c.sel{border-color:#ffd34d;box-shadow:0 0 0 1px #ffd34d,0 0 20px rgba(255,200,60,.35);background:linear-gradient(180deg,rgba(70,52,12,.94),rgba(26,18,6,.96))}
+#lo89 .c.oth{border-color:rgba(125,200,255,.65)}
+#lo89 .c.lk{filter:grayscale(.85) brightness(.6);cursor:not-allowed}
+#lo89 .c u{position:absolute;top:8px;right:7px;text-decoration:none;font:900 8px/1 system-ui;letter-spacing:.12em;padding:3px 5px;border-radius:4px;background:#ffd34d;color:#2a1600}
+#lo89 .c u.o{background:#7dc8ff;color:#06162a}#lo89 .c u.l{background:rgba(0,0,0,.75);color:#fff;border:1px solid #777}
+#lo89 .ft{display:flex;align-items:center;gap:10px}
+#lo89 .ft small{flex:1;color:#ffd34d;font:800 11px system-ui;letter-spacing:.12em}
+#lo89 .ft .ub{min-width:120px}
+@media (max-height:460px){#lo89 .pn{gap:6px;padding:8px 10px}#lo89 .sl .s{padding:4px 8px}#lo89 .sl .s img,#lo89 .sl .s .ph{width:46px;height:23px}
+ #lo89 .c img,#lo89 .c .ph{height:28px}#lo89 .gr{grid-template-columns:repeat(auto-fill,minmax(136px,1fr))}#lo89 .tl small{display:none}#lo89 .c{padding:7px 7px 6px}}
+</style>
+<script id="v89">
+/* ===== v89: CROUCH + SLIDE (Krunker-style) · PVP 1ST-PERSON VIEW · PVP WEAPON LOADOUT PICKER · FPS JUICE =====
+   One isolated layer on top of v83–v88 (nothing above is removed or rewritten):
+   · Crouch — PC: hold Shift / C · touch: CROUCH toggle next to JUMP. Smooth camera drop, slower walk, smaller target
+     (PVE: some ranged hits miss while crouched), slide boost when you land from a jump at speed (chains into bunny hops).
+   · PVP camera — 1st person by default with the 3D weapon in hand; V (PC) / eye button (touch) / match menu → 3rd person.
+   · PVP loadout — card picker in the PVP hub, during the lobby countdown, on the respawn screen and in the match menu (L).
+   · Juice — ✕ hitmarker (white · gold crit · red headshot · kill) + Web Audio tick, camera shake & weapon recoil,
+     moving glow tracers and star muzzle flashes. Touch-only buttons stay hidden in PC mode (v87 auto-detect).
+   Hooks: R.render (outermost; camera only), PVPS.step (local movement multiplier only), WebSocket 'message' (read-only),
+   hitMark / dmgE / shoot / hurt wrappers. The PVP server stays authoritative for hits, damage and loadouts. */
+(()=>{'use strict';
+if(window.V89||!window.THREE||typeof R==='undefined')return;
+const $=id=>document.getElementById(id),T=f=>{try{return f()}catch(e){}};
+const V89=window.V89={ver:89};
+const bc=document.body.classList,now=()=>performance.now();
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const warned={};const warn=(k,e)=>{if(warned[k])return;warned[k]=1;console.warn('[v89] '+k,e)};
+const isPC=()=>window.MB_DEVICE==='PC'||bc.contains('pc87');
+const pvpOn=()=>!!T(()=>window.PVP&&PVP.on);
+const pveOn=()=>!pvpOn()&&!!T(()=>G.on)&&!bc.contains('cpon');
+const pvePlay=()=>pveOn()&&!T(()=>G.cine||G.dead||G.fin);
+const typing=()=>{const el=document.activeElement;return!!el&&(/INPUT|TEXTAREA|SELECT/.test(el.tagName)||el.isContentEditable)};
+const snd=f=>{try{f()}catch(e){}};
+const PSm=()=>window.PVPS;
+const WHITE=new THREE.Color(0xffffff);
+const CC={},LC={};
+function wCol(id){if(CC[id]!=null)return CC[id];let c=0xffe0a0;T(()=>{c=new THREE.Color(W[id].b).getHex()});return CC[id]=c}
+function lite(c){if(LC[c]!=null)return LC[c];let o=0xffffff;T(()=>{o=new THREE.Color(c).lerp(WHITE,.55).getHex()});return LC[c]=o}
+
+// ---------------------------------------------------------------- small UI: toast + status pill
+const tt=document.createElement('div');tt.id='tt89';document.body.appendChild(tt);
+function toast9(t,ms){tt.textContent=t;tt.classList.add('on');clearTimeout(toast9.t);toast9.t=setTimeout(()=>tt.classList.remove('on'),ms||1300)}
+const cs=document.createElement('div');cs.id='cs89';document.body.appendChild(cs);
+let csUntil=0;
+function status(t,cls,ms){cs.textContent=t;cs.className='on'+(cls?' '+cls:'');csUntil=now()+(ms||600)}
+
+// ---------------------------------------------------------------- 4a. hitmarker ✕ + tick (Web Audio, no files)
+const HM=V89.hit=(()=>{const el=document.createElement('div');el.id='hm89';el.innerHTML='<i></i><i></i><i></i><i></i>';document.body.appendChild(el);
+ const PR={n:0,cr:1,hs:2,k:3};let last=0,cur='n',lastTick=0;
+ function tick(kind){const t=now();if(kind==='n'&&t-lastTick<40)return;lastTick=t;
+  snd(()=>tone('triangle',3400,2100,.028,.06));
+  if(kind==='cr')snd(()=>tone('sine',5200,4300,.05,.035,.006));
+  else if(kind==='hs')snd(()=>{tone('sine',5600,4800,.06,.05,.006);tone('triangle',2600,2400,.05,.03,.02)});
+  else if(kind==='k')snd(()=>{tone('sine',1320,1980,.09,.05,.01);tone('sine',2640,2640,.12,.03,.05)})}
+ function show(kind,quiet){const t=now(),burst=t-last<70;if(burst&&PR[kind]<=PR[cur])return;
+  last=t;cur=kind;el.className='';void el.offsetWidth;el.className='go '+kind+(quiet?' dim':'');if(!quiet)tick(kind)}
+ return{show}})();
+
+// ---------------------------------------------------------------- 4b. camera shake ("trauma") + view kick
+const SH={tr:0,kick:0,ox:0,oy:0,roll:0};
+function trauma(a){SH.tr=Math.min(1,SH.tr+a)}
+function shUpdate(dt,t){SH.tr=Math.max(0,SH.tr-dt*(1.6+SH.tr*2));SH.kick*=Math.exp(-dt*13);if(SH.kick<1e-4)SH.kick=0;
+ const s=SH.tr,a=.055*s;SH.ox=(Math.sin(t*41.3)+Math.sin(t*27.1+1.3)*.6)*a*.6;SH.oy=(Math.sin(t*37.7+2.1)+Math.sin(t*19.9)*.6)*a*.6;SH.roll=Math.sin(t*23.3+.7)*.022*s}
+
+// ---------------------------------------------------------------- 1. crouch / slide state (shared by PVE and PVP)
+const CR=V89.crouch={keyS:false,keyC:false,tog:false,k:0,air:false,airT:0,landT:9,lastWant:false,cd:0,slT:0,slD:.6,pw:0,
+ vx:0,vz:-1,sx:0,sz:-1,spd:0,px:null,pz:null,ppx:null,ppz:null,mul:1};
+const crWant=()=>CR.keyS||CR.keyC||CR.tog;
+const sliding=()=>CR.slT>0;
+const slideE=()=>CR.slT>0?Math.pow(CR.slT/CR.slD,1.4):0;
+function crReset(hard){CR.tog=false;if(hard){CR.keyS=CR.keyC=false}CR.slT=0;CR.px=CR.pz=CR.ppx=CR.ppz=null;CR.air=false;CR.mul=1;crBtns()}
+function startSlide(pw){CR.slD=CR.slT=pw>=1?.6:.45;CR.pw=pw;CR.cd=.75;const L=Math.hypot(CR.vx,CR.vz)||1;CR.sx=CR.vx/L;CR.sz=CR.vz/L;
+ snd(()=>noise('bandpass',1400,380,.32,.16));snd(()=>noise('lowpass',600,120,.25,.12,.03));trauma(.12);
+ for(const b of[$('cr89'),$('ph89cr')])if(b){b.classList.remove('sl89');void b.offsetWidth;b.classList.add('sl89')}
+ status(pw>=1?'SLIDE ›››':'SLIDE ›','sl',520)}
+// dt · on ground · feet x/z · normal run speed · active (alive & in control)
+function crFrame(dt,ground,x,z,base,active){
+ if(!active){CR.k=Math.max(0,CR.k-dt*6);CR.px=CR.pz=null;CR.slT=0;CR.mul=1;CR.air=false;return}
+ const want=crWant();
+ if(CR.px!=null){const dx=x-CR.px,dz=z-CR.pz,L=Math.hypot(dx,dz);if(L<2.5){CR.spd+=(L/Math.max(dt,1e-3)-CR.spd)*Math.min(1,dt*12);if(L>1e-4){CR.vx=dx/L;CR.vz=dz/L}}}
+ CR.px=x;CR.pz=z;
+ const pressed=want&&!CR.lastWant;CR.lastWant=want;CR.cd=Math.max(0,CR.cd-dt);
+ const landed=ground&&CR.air&&CR.airT>.22;
+ if(ground){if(CR.air)CR.landT=0;else CR.landT+=dt;CR.air=false;CR.airT=0}else{CR.air=true;CR.airT+=dt}
+ const fast=CR.spd>base*.7;
+ if(!sliding()&&CR.cd<=0&&fast&&ground&&want){
+  if(landed)startSlide(1);                          // crouch held through the landing → full bunny-hop slide
+  else if(pressed)startSlide(CR.landT<.22?1:.6);    // pressed right after landing (full) or while sprinting (short)
+ }
+ if(CR.slT>0){CR.slT=Math.max(0,CR.slT-dt*(want?1:3))}
+ const tk=(want||sliding())?1:0;CR.k+=(tk-CR.k)*Math.min(1,dt*(tk?13:9));if(Math.abs(tk-CR.k)<.002)CR.k=tk;
+ CR.mul=ground&&want&&!sliding()?.6:1;
+}
+function csFrame(playing){if(now()<csUntil)return;
+ if(playing&&CR.k>.5&&!sliding()){if(cs.className!=='on'||cs.textContent!=='▼ CROUCH'){cs.textContent='▼ CROUCH';cs.className='on'}}
+ else if(cs.className)cs.className=''}
+
+// ---------------------------------------------------------------- keyboard (PC)
+const LOCK={until:0,suppress(){this.until=now()+700}};
+addEventListener('keydown',e=>{if(e.__pc87||typing())return;
+ if(e.code==='Escape'&&LO.isOpen()){LO.close();LOCK.suppress();const pm=$('pm83');if(pm)pm.classList.remove('on');return}
+ if(!(pveOn()||pvpOn()))return;
+ if(e.code==='ShiftLeft'||e.code==='ShiftRight')CR.keyS=true;
+ else if(e.code==='KeyC')CR.keyC=true;
+ else if(e.code==='KeyV'&&pvpOn()&&!e.repeat)fpvToggle();
+ else if(e.code==='KeyL'&&pvpOn()&&!e.repeat){if(LO.isOpen())LO.close();else LO.open(T(()=>PVP.state.alive)?'menu':'dead')}
+},true);
+addEventListener('keyup',e=>{if(e.code==='ShiftLeft'||e.code==='ShiftRight')CR.keyS=false;else if(e.code==='KeyC')CR.keyC=false},true);
+addEventListener('blur',()=>{CR.keyS=CR.keyC=false});
+
+// ---------------------------------------------------------------- touch buttons: CROUCH (PVE + PVP) and PVP camera eye
+const ICR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="14.6" cy="4.4" r="2.5" fill="currentColor" stroke="none"/><path d="M13.1 8.3 9.6 13.6l4.8 1.7-1 5.3"/><path d="M9.6 13.6 7.2 17.5l2.7 3.1"/><path d="M12.3 9.7l4.1 2.2 3.1-1.4"/><path d="M4 22.4h16" stroke-width="1.3" opacity=".55"/></svg>';
+const IEYE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3.2"/></svg>';
+const crTap=e=>{e.preventDefault();e.stopPropagation();if(!(pveOn()||pvpOn()))return;CR.tog=!CR.tog;crBtns();T(()=>vib(10))};
+const crB=document.createElement('div');crB.className='btn';crB.id='cr89';crB.setAttribute('aria-label','Crouch');crB.innerHTML=ICR+'<span>CROUCH</span>';document.body.appendChild(crB);
+crB.addEventListener('pointerdown',crTap);
+let pcrB=null,eyeB=null;
+T(()=>{const ph=$('ph83');if(!ph)return;
+ pcrB=document.createElement('div');pcrB.className='bt tc';pcrB.id='ph89cr';pcrB.setAttribute('aria-label','Crouch');pcrB.innerHTML=ICR+'<span>CROUCH</span>';ph.appendChild(pcrB);pcrB.addEventListener('pointerdown',crTap);
+ eyeB=document.createElement('div');eyeB.className='bt tc';eyeB.id='ph89eye';eyeB.setAttribute('aria-label','Camera view');eyeB.innerHTML=IEYE+'<i>1P</i>';ph.appendChild(eyeB);
+ eyeB.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();fpvToggle()})});
+function crBtns(){const w=crWant();crB.classList.toggle('on89',w);if(pcrB)pcrB.classList.toggle('on89',w)}
+// keep CROUCH next to JUMP wherever the HUD editor (v84) put it, without covering other controls
+function rectOf(el){if(!el)return null;const r=el.getBoundingClientRect();return r.width>4&&r.height>4?r:null}
+function setBox(b,l,t,s){const st=b.style,L=Math.round(l)+'px',Tp=Math.round(t)+'px',S=Math.round(s)+'px';if(st.left!==L)st.left=L;if(st.top!==Tp)st.top=Tp;if(st.width!==S){st.width=S;st.height=S}if(st.right!=='auto'){st.right='auto';st.bottom='auto'}}
+function placeNear(btn,jid,avoid){const j=rectOf($(jid)),W2=innerWidth,H2=innerHeight;let s=56,cx,cy,rr;
+ if(j){s=clamp(j.width*.9,46,64);cx=j.left+j.width/2;cy=j.top+j.height/2;rr=j.width/2}else{cx=W2-155;cy=H2-59;rr=31}
+ const RS=[];for(const id of avoid){if(id===jid)continue;const r=rectOf($(id));if(r)RS.push(r)}if(j)RS.push(j);
+ let joy=null;T(()=>{const c=HUDX.cfg.joy;if(c&&!c.h)joy={x:c.x/100*W2,y:c.y/100*H2,r:Math.max(70,55*(c.s||1)*1.25)}});
+ const d=rr+10+s/2,CAND=[[cx-d,cy],[cx,cy-d],[cx-d*.72,cy-d*.72],[cx-d,cy-d],[cx-d*1.9,cy],[cx+d,cy-d*.25],[cx,cy+d]];
+ for(const[x,y]of CAND){const L=x-s/2,Tp=y-s/2;if(L<4||Tp<4||L+s>W2-4||Tp+s>H2-4)continue;let ok=true;
+  for(const r of RS)if(L<r.right+4&&L+s>r.left-4&&Tp<r.bottom+4&&Tp+s>r.top-4){ok=false;break}
+  if(ok&&joy&&Math.hypot(x-joy.x,y-joy.y)<joy.r+s/2)ok=false;
+  if(ok){setBox(btn,L,Tp,s);return}}
+ setBox(btn,cx-d-s/2,cy-s/2,s)}
+const PVE_AVOID=['fire','rld','sw','cv','skb','thb','tsw','af','pz','hxlf','hxads','p86med'];
+const PVP_AVOID=['ph83fire','ph83rld','ph83swp','ph83ads','ph83lf','ph83mn','ph83sb','ph89eye'];
+
+// ---------------------------------------------------------------- 2. PVP 1st / 3rd person
+const FPV=V89.fpv={on:(()=>{try{return localStorage.getItem('mb89_fpv')!=='0'}catch(e){return true}})()};
+function fpvUi(){if(eyeB){const i=eyeB.querySelector('i');if(i)i.textContent=FPV.on?'1P':'3P'}const b=$('pm89cam');if(b)b.textContent='CAMERA: '+(FPV.on?'1ST PERSON':'3RD PERSON')}
+function fpvToggle(){FPV.on=!FPV.on;try{localStorage.setItem('mb89_fpv',FPV.on?'1':'0')}catch(e){}toast9(FPV.on?'1ST PERSON VIEW':'3RD PERSON VIEW');fpvUi();snd(()=>tone('triangle',700,1000,.05,.05))}
+V89.toggleView=fpvToggle;
+
+// ---------------------------------------------------------------- 4c. muzzle flash texture + pooled sprites / tracers
+const starT=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.translate(64,64);
+ const g=x.createRadialGradient(0,0,0,0,0,62);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.16,'rgba(255,244,210,.95)');g.addColorStop(.42,'rgba(255,170,60,.32)');g.addColorStop(1,'rgba(255,120,20,0)');
+ x.fillStyle=g;x.beginPath();x.arc(0,0,62,0,6.283);x.fill();x.globalCompositeOperation='lighter';
+ for(let k=0;k<7;k++){const a=k/7*6.283+(Math.random()-.5)*.35,L=40+Math.random()*22,w=4+Math.random()*4;x.save();x.rotate(a);
+  const gg=x.createLinearGradient(0,0,L,0);gg.addColorStop(0,'rgba(255,250,225,.95)');gg.addColorStop(1,'rgba(255,150,40,0)');x.fillStyle=gg;
+  x.beginPath();x.moveTo(0,-w);x.lineTo(L,0);x.lineTo(0,w);x.closePath();x.fill();x.restore()}
+ return new THREE.CanvasTexture(c)})();
+function flashSprite(col,map){const m=new THREE.SpriteMaterial({map:map||starT,color:col||0xffffff,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:0});
+ const s=new THREE.Sprite(m);s.renderOrder=7;s.visible=false;return s}
+const _a=new THREE.Vector3(),_b=new THREE.Vector3(),_d=new THREE.Vector3(),_v=new THREE.Vector3();
+// moving glow streaks (bright core + coloured halo), pooled
+const TRG=new THREE.BoxBufferGeometry(1,1,1);TRG.translate(0,0,.5);
+const TRP=[];
+function trMesh(c,o){const m=new THREE.Mesh(TRG,new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false}));
+ m.frustumCulled=false;m.castShadow=m.receiveShadow=false;m.renderOrder=6;m.visible=false;return m}
+function trGet(scn){let r=null;for(const x of TRP)if(!x.on){r=x;break}
+ if(!r){if(TRP.length>=28)return null;r={o:trMesh(0xffd080,.5),c:trMesh(0xffffff,.95),a:new THREE.Vector3(),b:new THREE.Vector3(),d:new THREE.Vector3(),L:0,t:0,sp:230,len:2,w:1,on:false,scn:null};TRP.push(r)}
+ if(r.scn!==scn){if(r.scn){r.scn.remove(r.o);r.scn.remove(r.c)}scn.add(r.o);scn.add(r.c);r.scn=scn}return r}
+function trPlace(r){const head=Math.min(r.L,r.t*r.sp),tail=Math.max(0,head-r.len),len=Math.max(.05,head-tail);
+ const fade=head>=r.L?Math.max(0,1-(r.t-r.L/r.sp)/.06):1;
+ r.o.position.copy(r.a).addScaledVector(r.d,tail);_v.copy(r.o.position).add(r.d);r.o.lookAt(_v);r.o.scale.set(.075*r.w,.075*r.w,len);r.o.material.opacity=.55*fade;
+ r.c.position.copy(r.o.position);r.c.quaternion.copy(r.o.quaternion);r.c.scale.set(.022*r.w,.022*r.w,len);r.c.material.opacity=.95*fade;
+ if(fade<=0){r.on=false;r.o.visible=r.c.visible=false}}
+function tracer9(scn,a,b,col,w){if(!scn)return;const r=trGet(scn);if(!r)return;r.a.copy(a);r.b.copy(b);r.d.subVectors(b,a);r.L=r.d.length();if(r.L<.6)return;
+ r.d.multiplyScalar(1/r.L);r.t=0;r.sp=230;r.len=Math.min(6,Math.max(1.4,r.L*.35));r.w=w||1;r.o.material.color.setHex(col);r.on=true;r.o.visible=r.c.visible=true;trPlace(r)}
+function trFrame(dt){for(const r of TRP)if(r.on){r.t+=dt;trPlace(r)}}
+const FLP=[];
+function flashAt(scn,p,col,sz){let f=null;for(const x of FLP)if(!x.on){f=x;break}
+ if(!f){if(FLP.length>=10)return;f={s:flashSprite(0xffffff),on:false,t:0,scn:null};FLP.push(f)}
+ if(f.scn!==scn){if(f.scn)f.scn.remove(f.s);scn.add(f.s);f.scn=scn}
+ f.s.position.copy(p);f.s.material.color.setHex(col);f.s.material.rotation=Math.random()*6.283;f.s.scale.setScalar(sz);f.s.material.opacity=1;f.s.visible=true;f.on=true;f.t=.055}
+function flFrame(dt){for(const f of FLP)if(f.on){f.t-=dt;if(f.t<=0){f.on=false;f.s.visible=false}else f.s.material.opacity=Math.min(1,f.t/.03)}}
+
+// ---------------------------------------------------------------- 2b. PVP viewmodel (the same 3D gun models, held in front of the camera)
+const HEAVY={AR:1,SMG:.75,DMR:1.5,SNIPER:2.4,LMG:.85,LAUNCHER:2.8};
+const SHOT={AR:[.1,.007],SMG:[.07,.005],DMR:[.2,.016],SNIPER:[.42,.034],LMG:[.085,.0045],LAUNCHER:[.5,.045]};  // [shake, view kick rad]
+const VM={g:null,cache:new Map(),cur:-1,m:null,spin:null,kick:0,rl:0,swap:0,ph:0,sx:0,sy:0,ly:null,lp:0,ft:0,len:.8,cls:'AR',heavy:1,fl:null,gl:null,pull:0};
+function vmInit(){if(VM.g||!T(()=>PVP.cam))return;VM.g=new THREE.Group();VM.g.name='v89vm';VM.g.position.set(.27,-.2,-.6);PVP.cam.add(VM.g);
+ VM.fl=flashSprite(0xffffff);VM.g.add(VM.fl);
+ T(()=>{const gl=flashSprite(0xffc070,glowT);gl.scale.setScalar(.9);VM.gl=gl;VM.g.add(gl)})}
+function vmModel(id){if(VM.cache.has(id))return VM.cache.get(id);let m=null,spin=null;
+ T(()=>{const gm=GM,gs=window.GSPIN;try{m=mkGun(Object.assign({},upW(W[clamp(id|0,0,W.length-1)])));if(window.GSPIN!==gs)spin=window.GSPIN}finally{try{GM=gm}catch(_){}window.GSPIN=gs}});
+ if(m){m.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});m.userData.v89spin=spin}
+ VM.cache.set(id,m);return m}
+function vmSet(id){if(id===VM.cur)return;VM.cur=id;if(VM.m)VM.g.remove(VM.m);VM.m=vmModel(id);if(VM.m)VM.g.add(VM.m);VM.spin=VM.m?VM.m.userData.v89spin:null;
+ const w=T(()=>W[id])||{},pw=(PSm()&&PSm().PVP_WEAPONS[id])||{};VM.len=w.len||.8;VM.cls=pw.cls||'AR';VM.heavy=HEAVY[VM.cls]||1;
+ const mz=-VM.len-.16;VM.fl.position.set(0,.02,mz);if(VM.gl)VM.gl.position.set(0,.02,mz);VM.swap=1}
+function vmFrame(dt,fp,st){if(!VM.g)return;const show=fp&&st.alive;VM.g.visible=show;
+ if(!show){VM.fl.visible=false;if(VM.gl)VM.gl.visible=false;VM.ly=null;return}
+ vmSet(st.lo[st.slot]);
+ const ads=T(()=>HUDX.adsK)||0;
+ if(VM.ly==null){VM.ly=P.yaw;VM.lp=P.pitch}
+ let dy=P.yaw-VM.ly;dy=Math.atan2(Math.sin(dy),Math.cos(dy));const dp=P.pitch-VM.lp;VM.ly=P.yaw;VM.lp=P.pitch;
+ const k=Math.min(1,dt*9);VM.sx+=(clamp(dy*1.4,-.07,.07)-VM.sx)*k;VM.sy+=(clamp(dp*1.4,-.06,.06)-VM.sy)*k;
+ const mv=clamp(CR.spd/7.2,0,1.2)*(st.og?1:.25)*(1-ads*.8);VM.ph+=dt*(4+CR.spd*1.15);
+ const rl=st.rlEnd&&now()/1000<st.rlEnd?1:0;VM.rl+=(rl-VM.rl)*Math.min(1,dt*9);
+ VM.kick*=Math.exp(-dt*11);VM.swap=Math.max(0,VM.swap-dt*3.2);
+ VM.g.visible=!(VM.cls==='SNIPER'&&ads>.85);                       // clean scope picture when fully aimed
+ const kk=VM.kick*VM.heavy,g=VM.g,se=slideE()*CR.pw;
+ g.position.set(.27*(1-ads)+Math.sin(VM.ph)*.013*mv-VM.sx*.35,
+  -.2+ads*.075-Math.abs(Math.cos(VM.ph))*.011*mv-VM.rl*.1-VM.swap*.22-CR.k*.025+VM.sy*.3,
+  -.6+ads*.08+kk*.055+VM.pull*.32);
+ g.rotation.set(kk*.07-VM.rl*.5-VM.swap*.55+VM.sy*.8-VM.pull*.25,VM.sx*1.2,Math.sin(VM.ph*.5)*.012*mv+CR.k*.06+se*.12);
+ if(VM.spin&&st.trig)VM.spin.rotation.z+=dt*28;
+ VM.ft-=dt;const on=VM.ft>0;VM.fl.visible=on;VM.fl.material.opacity=on?1:0;if(VM.gl){VM.gl.visible=on;VM.gl.material.opacity=on?.85:0}}
+
+// ---------------------------------------------------------------- PVP per-frame (runs right before the PVP scene is drawn)
+let pvWas=false,lastSeq=0,lastHp=100,lastAr=50;
+function mapNow(){const PS=PSm();return PS.getMap((PVP.room&&PVP.room.map)||'dustfront')||PS.getMap('dustfront')}
+function avMuzzle(a,out){a.gh.getWorldPosition(out);out.x+=-Math.sin(a.yaw)*.7;out.z+=-Math.cos(a.yaw)*.7;return out}
+function aimPoint(out){const PS=PSm(),cam=PVP.cam;cam.getWorldDirection(_d);const o=[cam.position.x,cam.position.y,cam.position.z],d=[_d.x,_d.y,_d.z];
+ let t=PS.rayWorld(mapNow(),o,d,160);
+ for(const a of PVP.av.values()){if(a.isMe||!a.alive)continue;const hb=PS.hitBoxes(a.x,a.y,a.z);for(const b of[hb.head,hb.body]){const th=PS.rayBox(o[0],o[1],o[2],d[0],d[1],d[2],b,t);if(th>=0&&th<t)t=th}}
+ return out.set(o[0]+d[0]*t,o[1]+d[1]*t,o[2]+d[2]*t)}
+function ownShot(st,w,fp,me){const sh=SHOT[w.cls]||SHOT.AR;trauma(sh[0]);SH.kick=Math.min(.09,SH.kick+sh[1]);VM.kick=1;VM.ft=w.cls==='LMG'?.035:.05;
+ if(VM.fl){VM.fl.material.rotation=Math.random()*6.283;const s=(w.cls==='SNIPER'||w.cls==='LAUNCHER')?.75:w.cls==='SMG'?.42:.5;VM.fl.scale.setScalar(s*(.85+Math.random()*.3));VM.fl.material.color.setHex(lite(wCol(w.id)))}
+ T(()=>vib(w.cls==='SNIPER'||w.cls==='LAUNCHER'?24:6));
+ if(w.proj)return;
+ aimPoint(_b);
+ if(fp&&VM.fl&&VM.g&&VM.g.visible)VM.fl.getWorldPosition(_a);else if(me)avMuzzle(me,_a);else return;
+ tracer9(PVP.scn,_a,_b,wCol(w.id),w.cls==='SNIPER'?1.6:w.cls==='LMG'?.8:1)}
+function pvpCam(dt,t){const PS=PSm(),st=PVP.state,cam=PVP.cam;if(!PS||!st||!cam)return;
+ if(!pvWas){pvWas=true;vmInit();lastSeq=st.seq||0;VM.ly=null}
+ const live=!!st.alive&&PVP.match.phase==='live'&&!T(()=>$('pm83').classList.contains('on'));
+ const w=PS.PVP_WEAPONS[st.lo[st.slot]]||PS.PVP_WEAPONS[0];
+ crFrame(dt,!!st.og,st.x,st.z,PS.PH.speed*(w.mv||1),live);
+ shUpdate(dt,t);csFrame(live);
+ const fp=FPV.on&&!!st.alive,me=PVP.av&&PVP.av.get(st.id),se=slideE()*CR.pw;
+ if(me){me.g.visible=!fp;if(me.body)me.body.scale.y=.84*(1-.2*CR.k)}
+ if(fp){cam.position.set(st.x+SH.ox,st.y+PS.PH.eye-.56*CR.k-.06*se+SH.oy,st.z);cam.rotation.set(clamp(P.pitch+SH.kick,-1.45,1.45),P.yaw,SH.roll+se*.05,'YXZ')}
+ else{cam.position.x+=SH.ox;cam.position.y+=SH.oy-.45*CR.k;cam.rotation.z=SH.roll+se*.04}
+ const fov=(fp?78:72)+se*7;if(Math.abs(cam.fov-fov)>.01){cam.fov=fov;cam.updateProjectionMatrix()}
+ cam.updateMatrixWorld(true);
+ if(fp){cam.getWorldDirection(_d);const td=PS.rayWorld(mapNow(),[cam.position.x,cam.position.y,cam.position.z],[_d.x,_d.y,_d.z],1.6);VM.pull+=(clamp((1.25-td),0,1)-VM.pull)*Math.min(1,dt*12)}else VM.pull=0;
+ vmFrame(dt,fp,st);if(VM.g)VM.g.updateMatrixWorld(true);
+ const seq=st.seq||0;if(seq<lastSeq)lastSeq=seq;if(seq>lastSeq){lastSeq=seq;T(()=>ownShot(st,w,fp,me))}
+ trFrame(dt);flFrame(dt)}
+function pvpLeave(){pvWas=false;if(VM.g)VM.g.visible=false;T(()=>{PVP.cam.fov=72;PVP.cam.updateProjectionMatrix()});crReset(false);for(const r of TRP){r.on=false;r.o.visible=r.c.visible=false}LO.leftMatch()}
+
+// ---------------------------------------------------------------- PVE per-frame (runs right before the PVE scene is drawn)
+const CAM={set:NaN,base:0};let pmSq=false,pveStar=null;
+T(()=>{pveStar=flashSprite(0xffffff);pveStar.scale.setScalar(1.15);mf.add(pveStar)});
+function pveCam(dt,t){
+ if(!pvePlay()){crFrame(dt,false,0,0,8,false);CR.ppx=CR.ppz=null;if(pmSq){T(()=>{pm.scale.y=1});pmSq=false}if(pveStar)pveStar.visible=false;csFrame(false);return null}
+ const GH=T(()=>ghx(P.x,P.z))||0,ground=P.y<=GH+.03&&Math.abs(P.vy||0)<.05,base=(P.boost>0?12.5:8)*(P.chill>0?.55:1);
+ // movement shaping between the last drawn frame and this one: crouch walk 60 %, slide momentum on top
+ if(CR.ppx!=null){const dx=P.x-CR.ppx,dz=P.z-CR.ppz,L=Math.hypot(dx,dz);
+  if(L<1.2){const e=slideE()*CR.pw;let nx=CR.ppx+dx*CR.mul,nz=CR.ppz+dz*CR.mul;
+   if(e>0){nx+=CR.sx*base*.95*e*dt;nz+=CR.sz*base*.95*e*dt}
+   if(nx!==P.x||nz!==P.z){const ox=P.x,oz=P.z;P.x=nx;P.z=nz;
+    if(e>0){T(()=>push(P,.5,1));const lim=(typeof A==='number'?A:40)-1.5;P.x=clamp(P.x,-lim,lim);P.z=clamp(P.z,-lim,lim);
+     if(T(()=>VOX.on)&&(T(()=>ghx(P.x,P.z))||0)-P.y>=1.05){P.x=ox;P.z=oz}}
+    const mx=P.x-ox,mz=P.z-oz;C.position.x+=mx;C.position.z+=mz;T(()=>{pm.position.x+=mx;pm.position.z+=mz})}}}
+ crFrame(dt,ground,P.x,P.z,base,true);CR.ppx=P.x;CR.ppz=P.z;csFrame(true);
+ const fpv=!!T(()=>fpp),se=slideE()*CR.pw,off=(fpv?.55:.42)*CR.k+.07*se;
+ const y=C.position.y,b0=(y===CAM.set)?CAM.base:y;C.position.y=b0-off;CAM.set=C.position.y;CAM.base=b0;   // never stacks on a frame the game did not move the camera
+ C.rotation.z=se*.045;
+ if(!fpv){T(()=>{pm.scale.y=1-.2*CR.k});pmSq=CR.k>0}else if(pmSq){T(()=>{pm.scale.y=1});pmSq=false}
+ if(pveStar){const on=T(()=>mfT>0);pveStar.visible=!!on;pveStar.material.opacity=on?1:0}
+ return se>0?C.fov+6*se:null}
+
+// ---------------------------------------------------------------- render hook (outermost; the HUD/ADS and v82 hooks still run inside)
+let lastT=0;
+{const _rr=R.render;R.render=function(sc,cam){let fv=null;
+ try{const t=now();if(t-lastT>2){const dt=Math.min(.05,(t-lastT)/1000);
+   if(sc===S&&cam===C&&!pvpOn()){lastT=t;fv=pveCam(dt,t/1000)}
+   else if(pvpOn()&&sc===PVP.scn&&cam===PVP.cam){lastT=t;pvpCam(dt,t/1000)}}
+ }catch(e){warn('frame',e)}
+ if(fv!=null&&cam&&cam.isPerspectiveCamera){const f=cam.fov;cam.fov=fv;cam.updateProjectionMatrix();try{return _rr.apply(this,arguments)}finally{cam.fov=f;cam.updateProjectionMatrix()}}
+ return _rr.apply(this,arguments)}}
+
+// ---------------------------------------------------------------- PVP movement: crouch 60 % · slide boost (client prediction; server still validates)
+T(()=>{const PS=PSm();if(!PS||PS.__v89)return;PS.__v89=1;const _st=PS.step;
+ PS.step=function(m,st,inp,dt){if(inp&&window.PVP&&PVP.on&&st===PVP.state){const k=CR.mul*(1+.3*slideE()*CR.pw);if(k!==1)inp=Object.assign({},inp,{mv:(inp.mv||1)*k})}return _st.call(this,m,st,inp,dt)}});
+
+// ---------------------------------------------------------------- PVE hooks: hitmarker, headshot/kill colour, fire feel, crouch evade
+T(()=>{const _h=hitMark;hitMark=function(cr){const r=_h.apply(this,arguments);T(()=>HM.show(cr?'cr':'n'));return r}});
+T(()=>{const _dm=dmgE;dmgE=function(o,a,head,src){const was=o&&o.act&&o.hp>0?o.hp:0;const r=_dm.apply(this,arguments);
+ try{if(was&&(src==='p'||src==null)&&G.on&&o.hp<was){if(o.hp<=0)HM.show('k');else if(head)HM.show('hs')}}catch(e){}return r}});
+function pveShot(){const w=WP;let s=.045,rx=0;
+ if(w.shot){s=.32;rx=.05}else if(w.mini){s=.07;rx=.01}else if(w.rocket){s=0}else if(w.dmg>=90){s=.26}else if(w.dmg>=36){s=.06}
+ if(s)G.shake=Math.max(G.shake||0,s);if(rx)T(()=>{GF.rx+=rx;GF.rz+=(Math.random()-.5)*rx*.6});
+ if(pveStar){pveStar.material.rotation=Math.random()*6.283;const k=w.shot||w.dmg>=90?1.5:w.mini?.9:1.1;pveStar.scale.setScalar(k*(.85+Math.random()*.3));pveStar.material.color.setHex(lite(wCol(T(()=>wi)|0)))}}
+T(()=>{const _sh=shoot;shoot=function(){const a=G.ammo;const r=_sh.apply(this,arguments);try{if(G.ammo!==a||(P.buf&&P.buf.inf>0))pveShot()}catch(e){warn('shot',e)}return r}});
+function nearFoe(r){try{for(const o of bots)if(o&&o.act&&o.hp>0&&o.g&&Math.hypot(o.g.position.x-P.x,o.g.position.z-P.z)<r)return true}catch(e){}
+ try{if(BOSS.on&&BOSS.o&&Math.hypot(BOSS.o.g.position.x-P.x,BOSS.o.g.position.z-P.z)<6)return true}catch(e){}return false}
+T(()=>{const _hu=hurt;hurt=function(n){try{if(CR.k>.6&&pvePlay()&&!(MAP&&MAP.props=='lava'&&P.y<.05)&&!nearFoe(3.2)&&Math.random()<.25){status('EVADED','ev',420);snd(()=>noise('highpass',3000,1200,.06,.08));return}}catch(e){}
+ return _hu.apply(this,arguments)}});
+
+// ---------------------------------------------------------------- PVP network listener (read-only: effects only, never sends gameplay)
+const WANT={hit:1,dmg:1,ex:1,sh:1,spawn:1,kill:1,me:1,end:1,lo:1};
+function onNet(m){const st=PVP.state,me=st.id;
+ switch(m.t){
+  case 'hit':HM.show(m.k?'k':m.hs?'hs':'n',!!m.prot);break;
+  case 'dmg':{const hp=+m.hp||0,ar=+m.ar||0,lost=Math.max(0,lastHp-hp)+Math.max(0,lastAr-ar)*.5;lastHp=hp;lastAr=ar;trauma(clamp(.12+lost/45,.12,.55));SH.kick+=.008;break}
+  case 'me':if(m.hp!=null)lastHp=+m.hp;if(m.ar!=null)lastAr=+m.ar;LO.serverLo(m.lo);break;
+  case 'spawn':if(m.id===me){lastHp=100;lastAr=50;crReset(false);LO.onSpawn()}break;
+  case 'kill':if(m.v===me){crReset(false);LO.onDeath()}break;
+  case 'ex':{if(!m.p)break;const d=Math.hypot(m.p[0]-st.x,m.p[1]-st.y,m.p[2]-st.z);if(d<16)trauma(.75*(1-d/16));break}
+  case 'sh':{if(m.id===me||!PVP.on||!m.e||!PVP.scn)break;const a=PVP.av.get(m.id);if(a)avMuzzle(a,_a);else if(m.o)_a.set(m.o[0],m.o[1],m.o[2]);else break;
+   if(_a.distanceTo(PVP.cam.position)>140)break;_b.set(m.e[0],m.e[1],m.e[2]);const col=m.h?0xff6a4a:wCol(m.w);tracer9(PVP.scn,_a,_b,col,1);flashAt(PVP.scn,_a,lite(col),.55);break}
+  case 'lo':LO.refresh();break;
+  case 'end':LO.close();break;
+ }}
+function wsMsg(e){const d=e.data;if(typeof d!=='string')return;const mt=/"t":"([a-z]+)"/.exec(d.length>48?d.slice(0,48):d);if(mt&&!WANT[mt[1]])return;
+ let m;try{m=JSON.parse(d)}catch(x){return}if(!m||!WANT[m.t])return;try{onNet(m)}catch(x){warn('net',x)}}
+setInterval(()=>{const ws=T(()=>PVP.net.ws);if(ws&&!ws.__v89){ws.__v89=1;ws.addEventListener('message',wsMsg)}},400);
+
+// ---------------------------------------------------------------- 3. PVP weapon loadout picker
+const LO=V89.loadout=(()=>{
+ const el=document.createElement('div');el.id='lo89';el.className='p83f';el.setAttribute('role','dialog');el.setAttribute('aria-label','Weapon loadout');
+ el.innerHTML='<div class="bk"></div><div class="pn"><div class="hd"><div class="tl"><b class="p83gold">WEAPON LOADOUT</b><small id="lo89sub"></small></div>'+
+  '<button class="ub ub-close" id="lo89x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>'+
+  '<div class="sl" id="lo89sl"></div><div class="gr" id="lo89gr"></div><div class="ft"><small id="lo89nt"></small><button class="ub ub-gold" id="lo89ok">DONE</button></div></div>';
+ document.body.appendChild(el);
+ let open=false,mode='hub',slot=0,lastKey='',want=null,spawnT=0,lastPhase='',adv=false;
+ const own=id=>{if(PSm()&&PSm().DEFAULT_LOADOUT.indexOf(id)>=0)return true;try{return typeof gOwn==='function'?!!gOwn(id):id===0}catch(e){return id===0}};
+ const nm=id=>T(()=>W[id].name)||((PSm().PVP_WEAPONS[id]||{}).name)||'?';
+ const ic=id=>T(()=>{const i=W[id].ic;return(typeof WIC!=='undefined'&&i!=null&&WIC[i])?WIC[i]:''})||'';
+ const col=id=>T(()=>W[id].b)||'#f6dc8c';
+ const lo=()=>{const s=T(()=>PVP.set.lo);return Array.isArray(s)&&s.length===2?s.slice():[0,9]};
+ const ORDER={AR:0,SMG:1,DMR:2,SNIPER:3,LMG:4,LAUNCHER:5};
+ const bar=(l,v)=>'<span><em>'+l+'</em><i style="--v:'+clamp(v,.04,1).toFixed(2)+'"></i></span>';
+ const img=(id,cls)=>ic(id)?'<img src="'+ic(id)+'" alt="" draggable="false">':'<div class="ph'+(cls?' '+cls:'')+'"></div>';
+ function note(){const s=$('lo89sub'),n=$('lo89nt');if(!s||!n)return;let sub,nt='';
+  if(mode==='dead'){sub='Your new weapons are used when you respawn';nt=(T(()=>$('ph83dt').textContent)||'').toUpperCase()}
+  else if(mode==='menu')sub='Saved now · used on your next respawn';
+  else if(mode==='pre'){sub='Match starting — lock in your weapons';const r=T(()=>PVP.room);if(r&&r.phase==='countdown')nt='STARTS IN '+Math.max(0,Math.ceil(r.cd||0))}
+  else sub='Primary + secondary for PVP · locked guns unlock in the SHOP';
+  if(isPC())nt=(nt?nt+' · ':'')+'ESC TO CLOSE';s.textContent=sub;n.textContent=nt}
+ function render(){if(!open||!PSm())return;const PW=PSm().PVP_WEAPONS,L=lo();lastKey=L.join(',')+'|'+slot+'|'+mode;
+  $('lo89sl').innerHTML=[0,1].map(s=>'<button class="s'+(s===slot?' on':'')+'" data-s="'+s+'" style="--wc:'+col(L[s])+'"><i>'+(s?'SECONDARY':'PRIMARY')+'</i>'+img(L[s])+
+   '<b>'+esc(nm(L[s]))+'</b><small>'+esc((PW[L[s]]||{}).cls||'')+'</small></button>').join('');
+  const list=PW.slice().sort((a,b)=>((ORDER[a.cls]||0)-(ORDER[b.cls]||0))||(a.id-b.id));
+  $('lo89gr').innerHTML=list.map(w=>{const o=own(w.id),sel=L[slot]===w.id,oth=L[1-slot]===w.id;
+   return'<button class="c'+(sel?' sel':'')+(oth?' oth':'')+(o?'':' lk')+'" data-id="'+w.id+'" style="--wc:'+col(w.id)+'">'+img(w.id)+
+    '<b>'+esc(nm(w.id))+'</b><small><span class="tg">'+esc(w.cls)+'</span>'+esc(w.name)+(w.auto?' · AUTO':' · SINGLE')+'</small>'+
+    '<div class="st">'+bar('DMG',w.dmg/95)+bar('RPM',(1/w.rate)/18)+bar('RNG',w.range/130)+bar('MOB',(w.mv-.8)/.25)+'</div>'+
+    (sel?'<u>'+(slot?'SECONDARY':'PRIMARY')+'</u>':oth?'<u class="o">'+(slot?'PRIMARY':'SECONDARY')+'</u>':'')+(o?'':'<u class="l">🔒 SHOP</u>')+'</button>'}).join('');
+  note()}
+ function wsSend(o){T(()=>{const ws=PVP.net.ws;if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))})}
+ function hubRefresh(){if(pvpOn())return;const pv=$('pv83');if(!pv||!pv.classList.contains('on'))return;const b=document.querySelector('#pv83 .tabs .p83b.on');if(b&&b.dataset.tab==='play')b.click();else chips()}
+ function apply(L){T(()=>{PVP.set.lo=L.slice();localStorage.setItem('mb83_set',JSON.stringify(PVP.set))});wsSend({t:'lo',lo:L});want=L.slice();
+  const l0=$('p83l0'),l1=$('p83l1');if(l0&&l1){l0.value=String(L[0]);l1.value=String(L[1])}hubRefresh()}
+ function choose(id){if(!own(id)){toast9('LOCKED · UNLOCK IT IN SHOP › WEAPONS');snd(()=>tone('square',220,160,.08,.06));return}
+  const L=lo();if(L[slot]!==id){if(L[1-slot]===id)L[1-slot]=L[slot];L[slot]=id;apply(L)}
+  snd(()=>tone('triangle',900,1300,.05,.06));if(slot===0&&!adv){slot=1;adv=true}render()}
+ function openP(m){if(!PSm()||!window.PVP)return;mode=m||'hub';slot=0;adv=false;open=true;el.classList.add('on');bc.add('lo89on');
+  if(document.pointerLockElement){LOCK.suppress();T(()=>document.exitPointerLock())}T(()=>PVP.trig&&PVP.trig(false));render()}
+ function close(){if(!open)return;open=false;el.classList.remove('on');bc.remove('lo89on')}
+ el.addEventListener('pointerdown',e=>e.stopPropagation());
+ el.addEventListener('click',e=>{const s=e.target.closest('[data-s]');if(s){slot=+s.dataset.s;adv=true;render();return}
+  const c=e.target.closest('[data-id]');if(c){choose(+c.dataset.id);return}
+  if(e.target.closest('#lo89x,#lo89ok')||e.target.classList.contains('bk'))close()});
+ // PC: when the panel frees the mouse, v87 would open the match menu — keep it shut for a moment
+ T(()=>{const pm=$('pm83');if(pm)new MutationObserver(()=>{if(pm.classList.contains('on')&&now()<LOCK.until)pm.classList.remove('on')}).observe(pm,{attributes:true,attributeFilter:['class']})});
+ // hub: weapon chips + CHOOSE LOADOUT (the original selects stay in the page, hidden, and are kept in sync)
+ function chipHtml(){const L=lo();return'<div id="lo89hub" class="lo89prev">'+[0,1].map(s=>'<button class="ch" data-lo89="1">'+(ic(L[s])?'<img src="'+ic(L[s])+'" alt="">':'')+
+  '<span><i>'+(s?'SECONDARY':'PRIMARY')+'</i><b>'+esc(nm(L[s]))+'</b></span></button>').join('')+'<button class="p83b pr go" data-lo89="1">CHOOSE LOADOUT ▸</button></div>'}
+ function chips(){T(()=>{const bd=$('pv83bd');if(!bd)return;const old=$('lo89hub');if(old)old.remove();const sel=bd.querySelector('.p83lo');if(sel)sel.insertAdjacentHTML('afterend',chipHtml());
+  const side=[...bd.querySelectorAll('.p83card h3')].find(h=>/YOUR LOADOUT/.test(h.textContent));
+  if(side&&!$('lo89lob'))side.parentNode.insertAdjacentHTML('beforeend','<button class="p83b pr" id="lo89lob" data-lo89="1" style="margin-top:8px;width:100%">CHANGE LOADOUT</button>')})}
+ T(()=>{const bd=$('pv83bd');if(!bd)return;new MutationObserver(()=>{if(!$('lo89hub')||!$('lo89lob'))chips()}).observe(bd,{childList:true});
+  bd.addEventListener('click',e=>{if(e.target.closest('[data-lo89]')){e.preventDefault();openP(T(()=>PVP.room&&PVP.room.phase==='countdown')?'pre':'hub')}});
+  bd.addEventListener('change',e=>{if(e.target&&(e.target.id==='p83l0'||e.target.id==='p83l1'))setTimeout(chips,0)});chips()});
+ // match menu: LOADOUT + CAMERA buttons · respawn screen: LOADOUT button
+ T(()=>{const lv=$('pm83lv');if(!lv)return;lv.insertAdjacentHTML('beforebegin','<button class="p83b" id="pm89lo">WEAPON LOADOUT</button><button class="p83b" id="pm89cam">CAMERA: 1ST PERSON</button>');
+  $('pm89lo').onclick=()=>{LOCK.suppress();$('pm83').classList.remove('on');openP(T(()=>PVP.state.alive)?'menu':'dead')};$('pm89cam').onclick=()=>fpvToggle();fpvUi()});
+ T(()=>{const d=$('ph83dead');if(!d)return;d.insertAdjacentHTML('beforeend','<button class="p83b pr" id="ph89lo" style="pointer-events:auto;margin-top:14px">WEAPON LOADOUT</button>');
+  $('ph89lo').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();openP('dead')})});
+ // automatic: lobby countdown → picker · eliminated → picker · respawn / match end → close
+ setInterval(()=>{if(!window.PVP)return;const r=PVP.room,ph=r&&!PVP.on?r.phase:'';
+  if(ph==='countdown'&&lastPhase!=='countdown'&&!open)openP('pre');lastPhase=ph;
+  if(!open)return;
+  if(mode==='pre'&&(PVP.on||!PVP.room)){close();return}
+  if((mode==='dead'||mode==='menu')&&!PVP.on){close();return}
+  if(mode==='hub'&&!PVP.on&&!T(()=>$('pv83').classList.contains('on'))){close();return}
+  const k=lo().join(',')+'|'+slot+'|'+mode;if(k!==lastKey)render();else note()},250);
+ return{open:openP,close,isOpen:()=>open,refresh(){if(open)render();if(!pvpOn())chips()},
+  onDeath(){setTimeout(()=>{if(pvpOn()&&!T(()=>PVP.state.alive)&&T(()=>PVP.match.phase)!=='ended')openP('dead')},650)},
+  onSpawn(){spawnT=now();if(open&&mode==='dead')close()},
+  leftMatch(){if(open&&mode!=='hub')close()},
+  serverLo(sl){if(!want||!Array.isArray(sl)||!spawnT||now()-spawnT>2500)return;
+   if(sl[0]!==want[0]||sl[1]!==want[1])toast9('SERVER KEEPS THIS LOADOUT UNTIL THE NEXT MATCH',2200);want=null}}})();
+
+// ---------------------------------------------------------------- UI upkeep: show / hide touch buttons, follow JUMP, reset on exit
+setInterval(()=>{const pve=pvePlay()&&!T(()=>G.pz),pvp=pvpOn(),alive=pvp&&!!T(()=>PVP.state.alive);
+ crB.classList.toggle('v89show',pve);if(pcrB)pcrB.classList.toggle('v89show',alive);if(eyeB)eyeB.classList.toggle('v89show',pvp);
+ if(!pve&&!pvp&&!T(()=>G.pz)&&CR.tog)crReset(false);
+ if(!pvp&&pvWas)pvpLeave();crBtns()},200);
+setInterval(()=>{if(isPC())return;if(pvePlay())placeNear(crB,'jump',PVE_AVOID);else if(pvpOn()&&pcrB&&pcrB.classList.contains('v89show'))placeNear(pcrB,'ph83jump',PVP_AVOID)},600);
+// PC key guide (v87 card): add the new keys
+T(()=>{const kg=$('kg87');if(!kg)return;const sm=kg.querySelector('small'),row=(a,k)=>'<div><span>'+a+'</span><span>'+k.split(' ').map(x=>'<kbd>'+x+'</kbd>').join(' ')+'</span></div>';
+ const h=row('Crouch / slide','Shift C')+row('PVP 1st / 3rd person','V')+row('PVP loadout','L');if(sm)sm.insertAdjacentHTML('beforebegin',h);else kg.insertAdjacentHTML('beforeend',h)});
+fpvUi();
+console.log('[v89] crouch/slide · PVP 1st-person ('+(FPV.on?'on':'off')+') · loadout picker · hitmarker/shake/tracers ready');
+})();
+</script>
+
 <script>window.__allBooted=1</script>
 <script>
 if("serviceWorker" in navigator && window.isSecureContext){
