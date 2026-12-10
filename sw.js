@@ -1,5 +1,6 @@
 /* MINI BLOXY service worker — tukar VERSION setiap kali deploy versi baharu */
-const VERSION = "mini-bloxy-v89-pwa2";
+const VERSION = "mini-bloxy-v89-pwa3";
+
 const CORE = [
   "/",
   "/index.html",
