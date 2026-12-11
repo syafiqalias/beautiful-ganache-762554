@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MINI BLOXY</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<style>
+  html,body{margin:0;padding:0;width:100vw;height:100vh;overflow:hidden;background:#000}
+  iframe{display:block;position:fixed;inset:0;width:100vw;height:100vh;border:0;background:#000}
+</style>
+</head>
+<body>
+<!-- itch.io loader: the game itself always runs from the central Netlify site, so itch.io, web, mobile and
+     Microsoft Store players all share one build and the same multiplayer / co-op rooms. -->
+<iframe id="game"
+  src="https://beautiful-ganache-762554.netlify.app"
+  title="MINI BLOXY"
+  allow="autoplay; fullscreen; gamepad; pointer-lock; accelerometer; gyroscope; clipboard-write; web-share"
+  allowfullscreen
+  scrolling="no"
+  referrerpolicy="origin"></iframe>
+<script>
+(function(){
+  var f=document.getElementById('game');
+  function focusGame(){try{f.focus();if(f.contentWindow)f.contentWindow.focus()}catch(e){}}
+  f.addEventListener('load',focusGame);
+  // auto-focus: the first click / tap / key anywhere hands keyboard + gamepad input to the game frame
+  ['pointerdown','mousedown','touchstart','keydown'].forEach(function(t){addEventListener(t,focusGame,{passive:true})});
+  addEventListener('focus',focusGame);
+  setTimeout(focusGame,300);
+})();
+</script>
+</body>
+</html>

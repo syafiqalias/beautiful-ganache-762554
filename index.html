@@ -7,6 +7,7 @@
 <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<script>/* v94: touch device detection — html.mob = phone / tablet (or the first real touch on a hybrid laptop) */(function(){var d=document.documentElement,m=false;try{m=matchMedia("(pointer:coarse)").matches||/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)}catch(e){}if(m)d.classList.add("mob");else addEventListener("touchstart",function(){d.classList.add("mob")},{once:true,passive:true});window.MB_MOBILE=function(){return d.classList.contains("mob")}})();</script>
 <style>
 :root{box-sizing:border-box;color-scheme:dark;--bg:#0b1020;--fg:#fff;--acc:#ff4d4d}
 html,body{margin:0;height:100%;overflow:hidden;position:fixed;width:100%;overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;background:var(--bg);color:var(--fg);touch-action:none;font-family:system-ui,sans-serif;user-select:none;-webkit-user-select:none}
@@ -31,6 +32,8 @@ canvas{display:block;position:fixed;inset:0}
 #sw{width:56px;height:56px;right:calc(env(safe-area-inset-right,0px) + 28px);bottom:calc(env(safe-area-inset-bottom,0px) + 140px)}
 #rld{width:56px;height:56px;right:calc(env(safe-area-inset-right,0px) + 140px);bottom:calc(env(safe-area-inset-bottom,0px) + 100px)}
 #jb,#jk{position:fixed;border-radius:50%;pointer-events:none;display:none}
+/* v94: touch controls exist on touch devices only (hidden on PC) */
+html:not(.mob) #fire,html:not(.mob) #jump,html:not(.mob) #rld,html:not(.mob) #af,html:not(.mob) #jb,html:not(.mob) #jk{display:none!important}
 #jb{width:110px;height:110px;background:#fff2;border:2px solid #fff6}
 #jk{width:48px;height:48px;background:#fffa}
 #rot{display:none;position:fixed;inset:0;z-index:20;background:#0b1020;align-items:center;justify-content:center;text-align:center;font-size:22px;font-weight:700;padding:30px;line-height:1.5}
@@ -338,7 +341,7 @@ window.I7SKIP=function(){if(I.classList.contains('i9skip'))return;fin=true;windo
 <div id="arm" class="pn hide"><div class="shh"><h2>Weapons</h2><span class="chip"><i class="coin"></i><b id="cnw">0</b></span></div><div class="scr"><div id="wgl"></div></div><button class="mb" data-p="home">BACK</button></div>
 <div id="coop" class="pn hide"><h2>Co-op Squad · up to 8</h2><div class="scr"><small class="note" style="margin:0 0 8px">Team up in Survival: same map, same monsters, same bosses. One player creates a room, friends join with the code.</small>
 <div class="nkr"><input id="cpn" maxlength="14" placeholder="Your name"></div>
-<div id="cpa"><button id="cpc" class="sbtn big" style="margin:8px 0">CREATE ROOM</button><div class="nkr"><input id="cpj" maxlength="5" placeholder="ROOM CODE" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:3px"><button id="cpjb" class="sbtn">JOIN</button></div></div>
+<div id="cpa"><button id="cpq" class="sbtn big" style="margin:8px 0 0">⚔ CHALLENGE CO-OP · GLOBAL ROOM · NORMAL</button><button id="cpq2" class="sbtn big" style="margin:6px 0 0">☠ CHALLENGE CO-OP · GLOBAL ROOM · HARD</button><button id="cpc" class="sbtn big" style="margin:8px 0">CREATE ROOM</button><div class="nkr"><input id="cpj" maxlength="5" placeholder="ROOM CODE" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:3px"><button id="cpjb" class="sbtn">JOIN</button></div></div>
 <div id="cpl" style="display:none"><div class="cpk">ROOM CODE <b id="cpk"></b></div><div id="cpp"></div><button id="cps" class="sbtn big" style="margin-top:6px">▶ START CO-OP</button><button id="cpx" class="sbtn ghost">LEAVE ROOM</button></div>
 <small id="cpst" class="note"></small></div><button class="mb" data-p="home">BACK</button></div>
 <div id="miss" class="pn hide"><div class="shh"><h2>Daily Missions</h2><span class="chip"><i class="coin"></i><b id="cnq">0</b></span></div><div class="scr"><div class="mrow"><div id="mql" class="ql"></div><div class="spw"><div class="whw"><canvas id="whl" width="240" height="240"></canvas><i class="wptr"></i></div><button id="spb" class="sbtn">FREE SPIN</button><small id="spn"></small></div></div></div><button class="mb" data-p="home">BACK</button></div>
@@ -944,7 +947,7 @@ gun.position.z+=(-.6-gun.position.z)*10*dt;
 reloadAnim(dt);
 G.cd-=dt;if(G.rl>0){G.rl-=dt;if(G.rl<=0)G.ammo=WP.mag}
 const firing=fireH||(CFG.af&&G.rl<=0&&!!aimT(fpp?.09:.14));
-if(firing&&CFG.aa&&G.rl<=0){const a=aimT(fpp?.06:.17);if(a){const ty=Math.atan2(-a.x,-a.z),tp=Math.asin(Math.max(-1,Math.min(1,a.y)));let dy=ty-P.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));const k=Math.min(1,(fpp?4:9)*dt);P.yaw+=dy*k;P.pitch+=(tp-P.pitch)*k}}
+if(firing&&CFG.aa&&G.rl<=0){const MBm=window.MB_MOBILE&&MB_MOBILE(),a=aimT(fpp?(MBm?.085:.06):(MBm?.2:.17));if(a){const ty=Math.atan2(-a.x,-a.z),tp=Math.asin(Math.max(-1,Math.min(1,a.y)));let dy=ty-P.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));const k=Math.min(1,(fpp?(MBm?3.2:4):9)*dt);P.yaw+=dy*k;P.pitch+=(tp-P.pitch)*k}}
 if(firing&&G.cd<=0&&G.rl<=0&&(G.ammo>0||P.buf.inf>0))shoot();
 $('ammo').textContent=G.rl>0?'RELOAD...':WP.name+' '+(WP.melee||P.buf.inf>0?'∞':G.ammo+' / '+WP.mag);
 P.hurt+=dt;if(P.hurt>4&&P.hp<100)P.hp=Math.min(100,P.hp+6*dt);
@@ -2372,25 +2375,35 @@ function netBC(code){const id='p'+Math.random().toString(36).slice(2,9),ch=new B
 async function netRoom(code){const room=await claude.use('room');if(!room)throw{type:'noroom'};const r=await room.join('hus-'+code.toLowerCase());const O=new Map();let me=null;
  const upd=()=>{const now=performance.now(),seen=new Set();for(const p of r.peers()){if(p.sameTab){me=p.peer;continue}if(p.presence&&p.presence.s){O.set(p.peer,{s:p.presence.s,t:now});seen.add(p.peer)}}for(const k of [...O.keys()])if(!seen.has(k))O.delete(k)};
  r.onPeers(upd,()=>{});return{kind:'room',get me(){return me||'me'},send(s){r.presence({s}).catch(()=>{})},others(){upd();return O},close(){r.leave().catch(()=>{})}}}
+// v94 CROSS-PLAY: ONE central signalling server + ONE fixed room namespace for every platform (Microsoft Store · itch.io · web · mobile).
+// Nothing here depends on location.hostname / origin / platform: https:// + wss:// only. The two Challenge "global rooms" use hard-coded room IDs.
+var MB_NET={prefix:'husgame-',rooms:{n:'CHNRM',h:'CHHRD'},
+ peer:{debug:0,host:'0.peerjs.com',port:443,secure:true,path:'/',config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'}]}}};
 function loadPeer(){if(window.Peer)return Promise.resolve();const U=['https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js','https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'];
  return new Promise((res,rej)=>{let i=0;const nx=()=>{if(i>=U.length)return rej({type:'load'});const sc=document.createElement('script');sc.src=U[i++];sc.onload=()=>window.Peer?res():nx();sc.onerror=nx;document.head.appendChild(sc)};nx()})}
 function netPeer(code,isHost){return loadPeer().then(()=>new Promise((res,rej)=>{const O=new Map(),conns=new Map();let hc=null,done=0;
  const fin=(e,v)=>{if(done)return;done=1;clearTimeout(to);e?rej(e):res(v)},to=setTimeout(()=>fin({type:'timeout'}),15000);
- let peer;try{peer=new Peer(isHost?'husgame-'+code:undefined,{debug:0})}catch(e){return rej({type:'webrtc'})}
+ let peer;try{peer=new Peer(isHost?MB_NET.prefix+code:undefined,MB_NET.peer)}catch(e){return rej({type:'webrtc'})}
  const api={kind:'peer',me:null,send(s){if(isHost){conns.forEach((c,k)=>{if(!c.open)return;const rel={};O.forEach((v,j)=>{if(j!==k)rel[j]=v.s});try{c.send({from:api.me,s,rel})}catch(e){}})}else if(hc&&hc.open){try{hc.send({s})}catch(e){}}},others(){return O},close(){try{peer.destroy()}catch(e){}}};
  peer.on('error',e=>{if(!done)fin(e);else if(e.type=='peer-unavailable')cpS('Room not found · check the code')});
- peer.on('open',id=>{api.me=id;if(isHost)return fin(null,api);hc=peer.connect('husgame-'+code,{serialization:'json',reliable:true});
+ peer.on('open',id=>{api.me=id;if(isHost)return fin(null,api);hc=peer.connect(MB_NET.prefix+code,{serialization:'json',reliable:true});
   hc.on('open',()=>fin(null,api));hc.on('data',m=>{if(!m)return;if(m.full){cpS('Room is full (max 8 players)');return}if(!m.s)return;const now=performance.now();O.set(m.from||'host',{s:m.s,t:now});if(m.rel)for(const k in m.rel)if(k!==api.me)O.set(k,{s:m.rel[k],t:now})});hc.on('close',()=>O.clear())});
  if(isHost)peer.on('connection',c=>{if(conns.size>=7){c.on('open',()=>{try{c.send({full:1})}catch(e){}setTimeout(()=>c.close(),600)});return}conns.set(c.peer,c);c.on('data',m=>{if(m&&m.s)O.set(c.peer,{s:m.s,t:performance.now()})});c.on('close',()=>{conns.delete(c.peer);O.delete(c.peer)})});
 }))}
-async function netOpen(code,isHost){if(window.NETMOCK)return netBC(code);if(window.claude&&claude.use){try{return await netRoom(code)}catch(e){}}return netPeer(code,isHost)}
-function netErr(e){const t=e&&e.type;if(t=='unavailable-id')return'That code is busy · try again';if(t=='peer-unavailable')return'Room not found · check the code';if(t=='load'||t=='webrtc'||t=='browser-incompatible'||t=='timeout'||t=='network'||t=='server-error')return'Can’t connect from here. On the Claude link only invited people can play together · on the itch.io link anyone can.';return'Connection failed · try again'}
+async function netOpen(code,isHost){if(window.NETMOCK)return netBC(code);return netPeer(code,isHost)}   // v94: always the central server (no per-host room service) so every platform meets in the same room
+function netErr(e){const t=e&&e.type;if(t=='unavailable-id')return'That code is busy · try again';if(t=='peer-unavailable')return'Room not found · check the code';if(t=='load'||t=='webrtc'||t=='browser-incompatible'||t=='timeout'||t=='network'||t=='server-error')return'Can’t reach the central multiplayer server. Check your connection and try again.';return'Connection failed · try again'}
 // ---------- lobby ----------
-function cpCreate(tries){if(NET||COOP.busy)return;COOP.busy=1;const code=genCode();cpS('Creating room…');netOpen(code,true).then(n=>{COOP.busy=0;NET=n;COOP.host=true;COOP.code=code;COOP.ok=[];COOP.last={};COOP.ev=[];drawCoop();cpS('Share the code with your friends · press START when everyone is in');chime()}).catch(e=>{COOP.busy=0;if(e&&e.type=='unavailable-id'&&(tries||0)<3)return cpCreate((tries||0)+1);cpS(netErr(e))})}
+function cpCreate(tries,fixed){if(NET||COOP.busy)return;COOP.busy=1;const code=(typeof fixed=='string'&&fixed)||genCode();cpS('Creating room…');netOpen(code,true).then(n=>{COOP.busy=0;NET=n;COOP.host=true;COOP.code=code;COOP.ok=[];COOP.last={};COOP.ev=[];drawCoop();cpS('Share the code with your friends · press START when everyone is in');chime()}).catch(e=>{COOP.busy=0;if(e&&e.type=='unavailable-id'){if(typeof fixed=='string'&&fixed){$('cpj').value=fixed;return cpJoin()}if((tries||0)<3)return cpCreate((tries||0)+1)}cpS(netErr(e))})}
 function cpJoin(){if(NET||COOP.busy)return;const code=($('cpj').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length<4){cpS('Type the 5-letter room code');return}COOP.busy=1;cpS('Joining '+code+'…');
  netOpen(code,false).then(n=>{COOP.busy=0;NET=n;COOP.host=false;COOP.code=code;COOP.joinT=performance.now();COOP.lastHost=performance.now();drawCoop();cpS('Connected · waiting for the host to start')}).catch(e=>{COOP.busy=0;cpS(netErr(e))})}
 function cpLeave(){if(!NET)return;const n=NET;if(COOP.host){COOP.started=false;n.send(hostState());setTimeout(()=>n.close(),1200)}else n.close();NET=null;coopEnd(COOP.on?'You left co-op':'');COOP.host=false;COOP.code='';COOP.hostId=null;drawCoop();cpS('Left the room')}
-function cpStart(){if(!NET||!COOP.host)return;CFG.mode=COOP.md||'s';saveCfg();document.querySelectorAll('.mode').forEach(q=>q.classList.toggle('sel',q.dataset.m==CFG.mode));G.pz=0;panel('home');$('go').onclick()}
+// v94: Challenge Mode as a co-op room mode ('ch' = NORMAL · 'chh' = HARD). CH uses the neutral 'c' base mode and the existing host-authoritative co-op sync.
+function coopIsCh(){return COOP.md==='ch'||COOP.md==='chh'}
+function coopBaseMode(){return coopIsCh()?'c':(COOP.md||'s')}
+function cpStart(){if(!NET||!COOP.host)return;CFG.mode=coopBaseMode();saveCfg();document.querySelectorAll('.mode').forEach(q=>q.classList.toggle('sel',q.dataset.m==CFG.mode));G.pz=0;panel('home');
+ if(coopIsCh()&&window.CH&&CH.start){CH.start(COOP.md==='chh'?'h':'n',CFG.map|0);return}$('go').onclick()}
+// one-tap hard-coded global Challenge room: the first player claims the fixed room ID and hosts it, everyone else joins it
+function cpQuick(d){if(NET||COOP.busy)return;d=d==='h'?'h':'n';COOP.md=d==='h'?'chh':'ch';cpCreate(0,MB_NET.rooms[d])}
 function drawCoop(){const inR=!!NET;$('cpa').style.display=inR?'none':'';$('cpl').style.display=inR?'':'none';if(document.activeElement!==$('cpn'))$('cpn').value=nick();if(!inR)return;$('cpk').textContent=COOP.code;$('cps').style.display=COOP.host?'':'none';$('cpx').textContent=COOP.host?'CLOSE ROOM':'LEAVE ROOM';
  const L=$('cpp');L.innerHTML='';const add=(n,tag,me)=>{const d=el('div','rk'+(me?' me':''));d.append(el('span','rn','🎮'),el('span','rnm',n),el('b',null,tag));L.append(d)};
  add(nick()+' (you)',COOP.host?'HOST':'PLAYER',1);NET.others().forEach((v,k)=>{const s=v.s||{};if(COOP.host&&s.r=='c'&&!COOP.ok.includes(k))return;add(String(s.n||'Player').slice(0,16),s.r=='h'?'HOST':'PLAYER',0)})}
@@ -2410,12 +2423,12 @@ function hostRecv(O){COOP.ok=COOP.ok.filter(k=>O.has(k));COOP.rp=[];O.forEach((v
  for(const h of s.h||[]){if(!(h[0]>L))continue;mx=Math.max(mx,h[0]);const o=h[1]<0?(BOSS.on?BOSS.o:null):bots[h[1]];if(o&&o.act&&o.hp>0){o.lastBy=k;dmgE(o,Math.min(Math.max(+h[2]||0,0),3000),!!h[3],'r')}}
  for(const u of s.su||[]){if(!(u[0]>L))continue;mx=Math.max(mx,u[0]);const o=bots[u[1]];if(o&&!o.boss&&o.act)o.stun=Math.max(o.stun||0,Math.min(+u[2]||0,6))}COOP.last[k]=mx});COOP.np=COOP.rp.length}
 // ---------- client side ----------
-function cliStart(m){COOP.on=true;COOP.snap=null;COOP.hits=[];COOP.su=[];CFG.mode='s';CFG.map=m;saveCfg();G.pz=0;panel('home');COOP.go=1;$('go').onclick();COOP.go=0;toast('CO-OP started · team up and survive!')}
+function cliStart(m){COOP.on=true;COOP.snap=null;COOP.hits=[];COOP.su=[];const ch=coopIsCh()&&window.CH&&CH.start;CFG.mode=ch?'c':'s';CFG.map=m;saveCfg();G.pz=0;panel('home');COOP.go=1;try{if(ch)CH.start(COOP.md==='chh'?'h':'n',m|0);else $('go').onclick()}finally{COOP.go=0}toast(ch?'CO-OP CHALLENGE started · clear every round together!':'CO-OP started · team up and survive!')}
 function cliRecv(O){const now=performance.now();let h=null;O.forEach((v,k)=>{if(v.s&&v.s.r=='h')h=k});COOP.hostId=h;
  if(!h){if(now-COOP.lastHost>8000){if(COOP.on)coopEnd('The host left the game');else if(now-COOP.joinT>8000&&!COOP.warned){COOP.warned=1;cpS('No host found with that code yet…')}}return}
  COOP.lastHost=now;COOP.warned=0;const s=O.get(h).s,inOk=(s.ok||[]).includes(NET.me);
  if(!inOk&&(s.ok||[]).length>=7)cpS('Room is full (max 8 players)');
- if(s.st==1&&!COOP.on&&inOk){COOP.hl=Math.max(0,...(s.ev||[]).map(e=>e[0]));cliStart(s.m)}
+ if(s.st==1&&!COOP.on&&inOk){if(s.md)COOP.md=s.md;COOP.hl=Math.max(0,...(s.ev||[]).map(e=>e[0]));cliStart(s.m)}
  if(s.st==0&&COOP.on){coopEnd('The host ended the co-op game');return}if(!COOP.on)return;COOP.snap=s;
  COOP.rp=[];O.forEach((v,k)=>{if(v.s&&v.s.p&&k!==NET.me)COOP.rp.push(k)});COOP.np=COOP.rp.length;
  for(const e of s.ev||[]){if(e[0]<=COOP.hl)continue;COOP.hl=e[0];if(!(e[1]==='*'||e[1]===NET.me||(String(e[1])[0]=='!'&&String(e[1]).slice(1)!==NET.me)))continue;cliEvent(e)}
@@ -2424,9 +2437,9 @@ function cliEvent(e){const t=e[2];if(t=='hurt')hurt(+e[3]||0);else if(t=='kill')
 function coopReward(xp,head,t){kfAdd(nick(),etn(t||''),head,1);annKill(head);tone('sine',700,1600,.25,.3);G.score+=head?2:1;$('sc').textContent='Score: '+G.score;addCoins(Math.max(2,Math.round(xp/5))+(head?1:0));G.streak=(G.streak||0)+1;if(G.streak%10==0)spiritAttack();gain(Math.round(xp*(head?1.6:1)));ST.k++;dmAdd('k',1);if(head){ST.h++;dmAdd('h',1)}saveST()}
 function cliEnemies(dt){const s=COOP.snap;if(!s)return;const seen=new Set(),k=Math.min(1,dt*12);
  for(const e of s.e||[]){const o=bots[e[0]];if(!o||o.boss)continue;seen.add(o);const g=o.g.position;if(!o.act||!o.g.visible||g.y<-50){o.act=true;o.g.visible=true;g.set(e[1],e[2],e[3])}
-  o.hp=e[5];o.mx=e[6];g.x+=(e[1]-g.x)*k;g.y+=(e[2]-g.y)*k;g.z+=(e[3]-g.z)*k;let dr=e[4]-o.g.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));o.g.rotation.y+=dr*k;
+  o.hp=e[5];o.mx=e[6];if(window.CH&&CH.on&&(e[7]?1:0)!==(o._chel?1:0)){o.g.scale.multiplyScalar(e[7]?1.3:1/1.3);o._chel=!!e[7]}g.x+=(e[1]-g.x)*k;g.y+=(e[2]-g.y)*k;g.z+=(e[3]-g.z)*k;let dr=e[4]-o.g.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));o.g.rotation.y+=dr*k;
   if(o.anim)o.anim(o,dt);if(o.legs&&o.legs.length)o.legs.forEach(l=>l.rotation.y=Math.sin(T*16+l.userData.i*1.3)*.35*l.userData.s);if(o.stun>0)o.stun-=dt}
- for(const o of bots){if(o.boss||seen.has(o))continue;if(o.act&&o.g.visible&&o.g.position.y>-50){const c=o.g.position.clone();c.y+=o.ah||1;spark(c,0xffd700,24,7,.8,.35)}o.act=false;o.g.visible=false;o.g.position.y=-200;o.stun=0}}
+ for(const o of bots){if(o.boss||seen.has(o))continue;if(o.act&&o.g.visible&&o.g.position.y>-50){const c=o.g.position.clone();c.y+=o.ah||1;spark(c,0xffd700,24,7,.8,.35)}if(o._chel){o.g.scale.multiplyScalar(1/1.3);o._chel=false}o.act=false;o.g.visible=false;o.g.position.y=-200;o.stun=0}}
 // ---------- avatars of other players ----------
 const AVC=[0x3a8bff,0x2ee6a0,0xffb33a,0xff5a9a,0xb070ff,0xff6a3a,0x5ae8ff,0xd8ff4a];
 function nameTex(n,c,r){const cvs=cv(256,(x,w)=>{x.font='800 30px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';const tw=Math.min(236,x.measureText(n).width+62);x.fillStyle='#000a';x.beginPath();x.roundRect?x.roundRect(128-tw/2,8,tw,48,14):x.rect(128-tw/2,8,tw,48);x.fill();insDraw(x,r||0,128-tw/2+8,14,36);x.fillStyle='#'+c.toString(16).padStart(6,'0');x.fillText(n,128+18,33)},64);return new THREE.CanvasTexture(cvs)}
@@ -2455,13 +2468,13 @@ function coopTick(rdt){if(!NET)return;const O=NET.others(),now=performance.now()
 {const _ue=upEnemies;upEnemies=function(dt){if(COOP.on&&!COOP.host)return cliEnemies(dt);return _ue(dt)}}
 {const _us=upSurv;upSurv=function(dt){const wv=$('wv');if(COOP.on&&!COOP.host){const s=COOP.snap;wv.style.display='block';wv.textContent='CO-OP '+(1+COOP.np)+'P · WAVE '+(s&&s.w||0)+(s&&s.b?' · BOSS FIGHT':' · '+(s?s.l:0)+' LEFT');return}_us(dt);if(COOP.on&&COOP.host&&wv.style.display!='none'&&!wv.textContent.startsWith('CO-OP'))wv.textContent='CO-OP '+(1+COOP.np)+'P · '+wv.textContent}}
 {const _sn=svNext;svNext=function(){_sn();if(COOP.on&&COOP.host){if(SV.spawnLeft>0&&COOP.np){SV.spawnLeft=Math.round(SV.spawnLeft*(1+.5*COOP.np));SV.left=SV.spawnLeft}hEv('*','say',$('say').textContent)}}}
-{const _sb=startBoss;startBoss=function(){const was=BOSS.on;_sb();if(COOP.on&&COOP.host&&!was&&BOSS.on){if(COOP.np&&BOSS.o){BOSS.o.mx=BOSS.o.hp=Math.round(BOSS.o.mx*(1+.5*COOP.np));bossBar()}hEv('*','boss',BDEF.indexOf(BOSS.def))}}}
+{const _sb=startBoss;startBoss=function(){const was=BOSS.on;_sb();if(COOP.on&&COOP.host&&!was&&BOSS.on){if(COOP.np&&BOSS.o&&!(window.CH&&CH.on)){BOSS.o.mx=BOSS.o.hp=Math.round(BOSS.o.mx*(1+.5*COOP.np));bossBar()}hEv('*','boss',BDEF.indexOf(BOSS.def))}}}
 {const _bk=bossKill;bossKill=function(){const o=BOSS.o,was=o&&o.st=='die';_bk();if(COOP.on&&COOP.host&&o&&!was)hEv('*','bk')}}
 {const _eb=endBoss;endBoss=function(w,q){const on=BOSS.on;_eb(w,q);if(COOP.on&&COOP.host&&on)hEv('*','be',w?1:0)}}
 {const _tb=thBoom;thBoom=function(j){if(!(COOP.on&&!COOP.host))return _tb(j);const b=bots.map(o=>o.stun||0);_tb(j);bots.forEach((o,i)=>{if(!o.boss&&(o.stun||0)>b[i]+.3)cliPush('su',[i,r1(o.stun)])})}}
 {const _u=upV13;upV13=function(r){_u(r);coopTick(r)}}
-{const _g=$('go').onclick;$('go').onclick=function(e){if(NET&&!G.pz){if(COOP.host){COOP.on=true;COOP.started=true;COOP.ev=[];COOP.last={};COOP.rp=[];CFG.mode=COOP.md||'s'}else if(!COOP.go){toast('Waiting for the host to start the co-op game…');return}}_g.call(this,e)}}
-$('cpc').onclick=()=>{try{localStorage.setItem('mk_nick',($('cpn').value||'').replace(/[^\w \-]/g,'').trim().slice(0,14)||nick())}catch(e){}cpCreate(0)};
+{const _g=$('go').onclick;$('go').onclick=function(e){if(NET&&!G.pz){if(COOP.host){COOP.on=true;COOP.started=true;COOP.ev=[];COOP.last={};COOP.rp=[];CFG.mode=coopBaseMode()}else if(!COOP.go){toast('Waiting for the host to start the co-op game…');return}}_g.call(this,e)}}
+$('cpq').onclick=()=>cpQuick('n');$('cpq2').onclick=()=>cpQuick('h');$('cpc').onclick=()=>{try{localStorage.setItem('mk_nick',($('cpn').value||'').replace(/[^\w \-]/g,'').trim().slice(0,14)||nick())}catch(e){}cpCreate(0)};
 $('cpjb').onclick=()=>{try{localStorage.setItem('mk_nick',($('cpn').value||'').replace(/[^\w \-]/g,'').trim().slice(0,14)||nick())}catch(e){}cpJoin()};
 $('cps').onclick=cpStart;$('cpx').onclick=cpLeave;
 // ===================== v15: military ranks, killfeed, announcer =====================
@@ -4173,7 +4186,7 @@ try{panel([...document.querySelectorAll('#ov .pn')].find(p=>!p.classList.contain
 // ===== v42: CO-OP SQUAD — 8-player 3D pedestal lobby, nameplates, ready, mode card, team chat =====
 var SQ={av:{},ped:null,slots:[[0,1.5],[-1.8,.55],[1.8,.55],[-3.5,-.35],[3.5,-.35],[-1.15,-1.55],[1.15,-1.55],[0,-2.6]],chat:[],cseq:0,seen:{},log:[],on:false};
 COOP.rd=0;COOP.md='s';
-const SQM={s:['SURVIVAL','Co-op waves · boss every 5'],b:['BOSS RUSH',BORD.length+' bosses back-to-back'],d:['BLACK DRAGON','Special boss · strongest']};
+const SQM={s:['SURVIVAL','Co-op waves · boss every 5'],b:['BOSS RUSH',BORD.length+' bosses back-to-back'],d:['BLACK DRAGON','Special boss · strongest'],ch:['CHALLENGE · NORMAL','20 rounds · synced · scales with squad'],chh:['CHALLENGE · HARD','30 rounds · synced · scales with squad']};
 // ---- state extensions (skin, weapon, ready, chat, mode) ----
 {const _c=cliState;cliState=function(){const s=_c();s.k=CFG.skin;s.w=wi;s.rd=COOP.rd?1:0;s.ch=SQ.chat.slice(-6);return s}}
 {const _h=hostState;hostState=function(){const s=_h();s.k=CFG.skin;s.w=wi;s.rd=1;s.md=COOP.md;s.ch=SQ.chat.slice(-6);return s}}
@@ -4194,7 +4207,7 @@ function sqMk(k,w){const g=new THREE.Group();g.add(sqBody(k));const gh=new THREE
  g.traverse(q=>{q.castShadow=false;q.frustumCulled=false});g.visible=false;S.add(g);return{g,gh,sp,k,w,len:ww.len||.7}}
 // ---- HUD ----
 {const h=document.createElement('div');h.id='sqh';h.innerHTML=`<div class="sqtl"><h1>CO-OP SQUAD</h1><div class="sqc"><b id="sqn">1</b>/8 Players</div><div class="sqk">Room Code: <b id="sqk">-----</b><button id="sqcp">COPY</button></div></div>
-<div class="sqtr"><div class="sqmd"><small>MODE</small><div class="sqmc"><b id="sqmn">SURVIVAL</b><i id="sqms"></i></div><select id="sqsel"><option value="s">SURVIVAL</option><option value="b">BOSS RUSH</option><option value="d">BLACK DRAGON</option></select></div>
+<div class="sqtr"><div class="sqmd"><small>MODE</small><div class="sqmc"><b id="sqmn">SURVIVAL</b><i id="sqms"></i></div><select id="sqsel"><option value="s">SURVIVAL</option><option value="b">BOSS RUSH</option><option value="d">BLACK DRAGON</option><option value="ch">CHALLENGE · NORMAL</option><option value="chh">CHALLENGE · HARD</option></select></div>
 <div class="sqch"><div class="sqcht"><b>Team Chat</b></div><div id="sqcl"></div><div class="sqci"><input id="sqin" maxlength="60" placeholder="Say something…"><button id="sqsend">➤</button></div></div></div>
 <div class="sqbl"><button id="sqback" class="sqbtn">‹ BACK</button><button id="sqleave" class="sqbtn ghost">LEAVE ROOM</button></div>
 <button id="sqgo"><i></i><span id="sqgot">START MATCH</span></button><div id="sqtags"></div>`;$('ov').appendChild(h);
@@ -4222,7 +4235,8 @@ function sqMk(k,w){const g=new THREE.Group();g.add(sqBody(k));const gh=new THREE
 .sqtag .nm em{font-style:normal;color:#f6dc8c;font-size:.9em}.sqtag .rd{font-size:9px;font-weight:900;letter-spacing:1px;padding:1px 7px;border-radius:8px;color:#fff}.sqtag .rd.y{background:linear-gradient(180deg,#3ad86a,#178a3a);box-shadow:0 0 8px rgba(60,220,110,.6)}.sqtag .rd.n{background:linear-gradient(180deg,#e0303a,#8a1018);box-shadow:0 0 8px rgba(255,60,70,.5)}
 .sqinv{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;background:none;border:0;color:#f6dc8c;font-weight:900;font-size:clamp(10px,1.4vw,13px);letter-spacing:1px;display:flex;flex-direction:column;align-items:center;gap:3px;text-shadow:0 1px 3px #000}
 .sqinv b{width:clamp(30px,6vh,40px);height:clamp(30px,6vh,40px);border-radius:50%;border:2px solid #d8a840;background:rgba(20,16,10,.75);display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff3d0;box-shadow:0 0 12px rgba(246,200,100,.45);animation:goPulse 2.4s ease-in-out infinite}`;document.head.appendChild(st)}
-function sqLink(){const h=location.hostname||'';return /itch|hwcdn/.test(h)?'https://syafiqalias.itch.io/mini-bloxy':'https://claude.ai/artifact/VBHiR13h1i5GLUaRqq68DX'}
+function sqLink(){return'https://beautiful-ganache-762554.netlify.app/'}
+function sqLinkOld(){const h=location.hostname||'';return /itch|hwcdn/.test(h)?'https://syafiqalias.itch.io/mini-bloxy':'https://claude.ai/artifact/VBHiR13h1i5GLUaRqq68DX'}
 function sqInvite(){const txt='Join my MINI BLOXY co-op squad! Open CO-OP and enter room code '+COOP.code+' · '+sqLink();if(navigator.share){navigator.share({title:'MINI BLOXY Squad',text:txt}).catch(()=>{})}else sqCopy(txt)}
 function sqCopy(t){const ok=()=>toast('Copied: '+COOP.code);try{navigator.clipboard.writeText(t).then(ok,()=>{fb()})}catch(e){fb()}function fb(){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove();ok()}}
 $('sqcp').onclick=()=>sqCopy(COOP.code);$('sqback').onclick=()=>panel('home');$('sqleave').onclick=()=>{cpLeave();sqRefresh()};
@@ -4258,7 +4272,7 @@ function sqTick(dt){const on=$('ov').classList.contains('squad')&&!G.on&&$('ov')
  if(box._h!==html){box._h=html;box.innerHTML=html;box.querySelectorAll('[data-inv]').forEach(b=>b.onclick=sqInvite)}}
 {const _pv=preview;preview=function(){const r=_pv.apply(this,arguments);try{sqTick(1/60)}catch(e){}return r}}
 // ---- start: host mode selection; guests show co-op mode label ----
-{const _us=upSurv;upSurv=function(dt){_us(dt);if(COOP.on&&!COOP.host&&COOP.md&&COOP.md!='s'){const wv=$('wv'),s=COOP.snap;wv.textContent='CO-OP '+(1+COOP.np)+'P · '+(COOP.md=='b'?'BOSS RUSH':'BLACK DRAGON')+(s&&s.b?' · BOSS FIGHT':' · GET READY')}}}
+{const _us=upSurv;upSurv=function(dt){_us(dt);if(COOP.on&&!COOP.host&&COOP.md&&COOP.md!='s'&&!coopIsCh()){const wv=$('wv'),s=COOP.snap;wv.textContent='CO-OP '+(1+COOP.np)+'P · '+(COOP.md=='b'?'BOSS RUSH':'BLACK DRAGON')+(s&&s.b?' · BOSS FIGHT':' · GET READY')}}}
 {const _cl=cpLeave;cpLeave=function(){_cl();COOP.rd=0;SQ.chat=[];SQ.seen={};SQ.log=[];$('sqcl').innerHTML='';for(const k in SQ.av)S.remove(SQ.av[k].g);SQ.av={};sqRefresh()}}
 // ---- invite deep-link (#join=CODE) ----
 try{const m=(location.hash||'').match(/join=([A-Z0-9]{4,6})/i);if(m){setTimeout(()=>{panel('coop');$('cpj').value=m[1].toUpperCase();cpS('Squad invite · tap JOIN to enter room '+m[1].toUpperCase())},600)}}catch(e){}
@@ -7938,7 +7952,7 @@ CH.start=function(diff,map){if(CH.on)return;diff=diff==='h'?'h':'n';map=Math.max
  CH.prev={mode:CFG.mode,map:CFG.map};CH.pend={diff,map};CFG.mode='c';CFG.map=map;   // neutral base so no other mode activates
  chClose();try{if(typeof closeHub=='function')closeHub()}catch(e){}
  try{q('go').textContent='START GAME';q('msg').textContent=''}catch(e){}try{q('go').click()}catch(e){console.warn(e)}};
-function begin(){const p=CH.pend||{diff:CH.diff,map:CH.map};CH.pend=null;CH.on=true;CH.diff=p.diff;CH.map=p.map;CH.total=CHC.rounds[CH.diff];CH.round=0;CH.cleared=[];CH.kills=0;CH.ending=false;CH.done=false;CH.id=newId();CH.t0=Date.now();CH.rt0=performance.now();
+function begin(){const p=CH.pend||{diff:CH.diff,map:CH.map};CH.pend=null;CH.on=true;CH.diff=p.diff;CH.map=p.map;CH.total=CHC.rounds[CH.diff];CH.round=0;CH.cleared=[];CH.kills=0;CH.ending=false;CH.done=false;CH.id=newId();CH.t0=Date.now();CH.rt0=performance.now();CH.cres=null;CH.synced=0;CH.joinR=0;
  SV.on=true;svStart();SV.brk=3.2;try{q('wv').style.display='block'}catch(e){}
  try{localStorage.setItem(RUNK,JSON.stringify({id:CH.id,diff:CH.diff,map:CH.map,prev:CH.prev,t0:CH.t0}))}catch(e){}
  hud(true);say('⚔ CHALLENGE · '+CHC.diff[CH.diff].name+' · '+CH.total+' ROUNDS');try{taikoHit()}catch(e){}}
@@ -7948,27 +7962,27 @@ function D(){return CHC.diff[CH.diff]}
 function bossFor(r){const s=D().bossSeq,i=s[Math.min(s.length-1,r/5-1)];return BDEF[i]?i:BORD[(r/5-1)%BORD.length]}
 function next(){CH.round++;SV.w=0;const r=CH.round,fin=r===CH.total,d=D();
  if(r%5===0){SV.spawnLeft=0;SV.left=0;BOSS.force=bossFor(r);SV.bwait=1.8;const bn=(BDEF[BOSS.force]||{}).n||'BOSS';banner(fin?'FINAL ROUND':'BOSS ROUND '+r,bn);say((fin?'FINAL ROUND · ':'ROUND '+r+' · BOSS · ')+bn)}
- else{const n=Math.round(d.cnt[0]+d.cnt[1]*r);SV.spawnLeft=n;SV.left=n;CH.rn=n;say('ROUND '+r+' / '+CH.total+' · '+n+' ENEMIES')}
+ else{const n=Math.round((d.cnt[0]+d.cnt[1]*r)*(1+.35*coN()));SV.spawnLeft=n;SV.left=n;CH.rn=n;say('ROUND '+r+' / '+CH.total+' · '+n+' ENEMIES')}
  try{tone('sawtooth',220,440,.5,.15);taikoHit()}catch(e){}}
 function spawn(){const d=D(),r=CH.round,lv=1+Math.floor(r*d.lv),un=Object.keys(ET).filter(k=>ET[k].lv<=lv&&k!='imper'),pl=bots.filter(o=>!o.boss&&!o.act&&un.includes(o.t));if(!pl.length)return false;
  const o=pl[Math.floor(Math.random()*pl.length)];if(o._chel){o.g.scale.multiplyScalar(1/1.3);o._chel=false}
- o.act=true;place(o);o.hp=o.mx*(1+d.hp*(r-1));
+ o.act=true;place(o);o.hp=o.mx*(1+d.hp*(r-1))*(1+.25*coN());
  const e=d.elite;if(r>=e[0]&&Math.random()<Math.min(e[3],e[1]+e[2]*r)){o._chel=true;o.hp*=2.6;o.g.scale.multiplyScalar(1.3);spark(o.g.position.clone().setY(1.2),0xffd23a,26,6,.7,.45);ring(o.g.position,2.6,0xffd23a,.6)}
  else{spark(o.g.position.clone().setY(1),0xff3040,16,5,.6,.4);ring(o.g.position,2,0xff3040,.5)}return true}
-function update(dt){const wv=q('wv');wv.style.display='block';hud();if(!G.on||G.cine||G.dead||G.fin)return;
+function update(dt){const wv=q('wv');wv.style.display='block';hud();if(!G.on||G.cine||G.fin||(G.dead&&!coHost()))return;
  const nm=D().name;
- if(SV.brk>0){SV.brk-=dt;wv.textContent='⚔ '+nm+' · '+(CH.round?'ROUND '+CH.round+' CLEARED · ':'GET READY · ')+'NEXT ROUND IN '+Math.ceil(SV.brk);if(SV.brk<=0)next();return}
- if(SV.bwait>0){SV.bwait-=dt;wv.textContent='⚔ '+nm+' · ROUND '+CH.round+' / '+CH.total+' · BOSS INCOMING';if(SV.bwait<=0)startBoss();return}
+ if(SV.brk>0){SV.brk-=dt;wv.textContent=coPre()+'⚔ '+nm+' · '+(CH.round?'ROUND '+CH.round+' CLEARED · ':'GET READY · ')+'NEXT ROUND IN '+Math.ceil(SV.brk)+coTm();if(SV.brk<=0)next();return}
+ if(SV.bwait>0){SV.bwait-=dt;wv.textContent=coPre()+'⚔ '+nm+' · ROUND '+CH.round+' / '+CH.total+' · BOSS INCOMING'+coTm();if(SV.bwait<=0)startBoss();return}
  if(BOSS.on){wv.style.display='none';return}
- wv.textContent='⚔ '+nm+' · ROUND '+CH.round+' / '+CH.total+' · '+SV.left+' LEFT';SV.sc-=dt;
- const act=bots.filter(o=>o.act&&!o.boss&&o.hp>0).length,cap=Math.min(D().act[2],Math.round(D().act[0]+D().act[1]*CH.round));
+ wv.textContent=coPre()+'⚔ '+nm+' · ROUND '+CH.round+' / '+CH.total+' · '+SV.left+' LEFT'+coTm();SV.sc-=dt;
+ const act=bots.filter(o=>o.act&&!o.boss&&o.hp>0).length,cap=Math.round(Math.min(D().act[2],Math.round(D().act[0]+D().act[1]*CH.round))*(1+.3*coN()));
  if(SV.spawnLeft>0&&SV.sc<=0&&act<cap){SV.sc=.5;if(spawn())SV.spawnLeft--}
  if(SV.spawnLeft<=0&&SV.left<=0&&CH.round>0&&!CH.cleared.some(c=>c.r===CH.round)){
   CH.cleared.push({r:CH.round,t:Math.round(performance.now()-CH.rt0)});
   if(CH.round>=CH.total){victory();return}
   say('ROUND '+CH.round+' CLEARED!');SV.brk=3.5;try{[523,659,784].forEach((f,i)=>tone('triangle',f,f,.3,.2,i*.1))}catch(e){}}}
-{const _u=upSurv;upSurv=function(dt){if(CH.on&&!CH.ending){try{return update(dt)}catch(e){console.warn('ch',e)}}else return _u.apply(this,arguments)}}
-{const _b=startBoss;startBoss=function(){const was=BOSS.on;if(CH.on)SV.w=CH.round;let r;try{r=_b.apply(this,arguments)}finally{if(CH.on)SV.w=0}try{if(CH.on&&!was&&BOSS.on&&BOSS.o){const k=D().boss;BOSS.o.mx=BOSS.o.hp=Math.round(BOSS.o.mx*k)}}catch(e){}return r}}
+{const _u=upSurv;upSurv=function(dt){if(CH.on&&!CH.ending){try{return coCli()?cUpdate(dt):update(dt)}catch(e){console.warn('ch',e)}}else return _u.apply(this,arguments)}}
+{const _b=startBoss;startBoss=function(){const was=BOSS.on;if(CH.on)SV.w=CH.round;let r;try{r=_b.apply(this,arguments)}finally{if(CH.on)SV.w=0}try{if(CH.on&&!was&&BOSS.on&&BOSS.o){const k=D().boss;BOSS.o.mx=BOSS.o.hp=Math.round(BOSS.o.mx*k*(1+.6*coN()));if(coN())try{bossBar()}catch(e){}}}catch(e){}return r}}
 {const _h=hurt;hurt=function(n){if(CH.on&&G.on&&!CH.ending)n*=D().dmg;return _h.call(this,n)}}
 {const _k=killcam;killcam=function(p,t){if(CH.on&&typeof t=='string')t=t.replace(/^WAVE \d+/,'ROUND '+CH.round);return _k.call(this,p,t)}}
 // ---------------------------------------------------------------- end of match
@@ -7976,7 +7990,7 @@ function restore(){try{if(CH.prev){CFG.mode=CH.prev.mode;CFG.map=CH.prev.map;sav
 function toLobby(msg){SV.on=false;try{if(BOSS.on)endBoss(false,true)}catch(e){}try{dualOff(true)}catch(e){}G.on=false;G.pz=0;G.dead=false;fireH=0;
  document.body.classList.remove('dead','rev','cine','ttl','kcam');try{R.domElement.style.filter=''}catch(e){}
  try{q('msg').textContent=msg||'';q('go').textContent='START GAME'}catch(e){}try{panel('home')}catch(e){}q('ov').style.display='flex';try{musicTick()}catch(e){}try{updChips()}catch(e){}}
-function fail(kind){if(!CH.on||CH.ending)return;CH.ending=true;const r=CH.round,t=CH.total;
+function fail(kind){if(!CH.on||CH.ending)return;CH.ending=true;if(kind==='defeat')coRes(2);const r=CH.round,t=CH.total;
  const L=ledger();L.done[CH.id]={x:kind,r,t:Date.now()};try{localStorage.setItem(LK,JSON.stringify(L))}catch(e){}
  if(kind==='defeat')toLobby('✖ CHALLENGE FAILED · round '+r+' / '+t+' · no rewards');
  else try{q('msg').textContent='CHALLENGE ABANDONED · no rewards'}catch(e){}
@@ -7987,8 +8001,8 @@ CH.fail=fail;
 {const _p=panel;panel=function(n){if(n==='home'&&CH.on&&!CH.ending&&!G.on)fail('abort');return _p.apply(this,arguments)}}
 setInterval(()=>{try{if(CH.on&&!CH.ending&&!G.on&&!G.pz&&getComputedStyle(q('ov')).display!=='none'){CH._idle=(CH._idle||0)+1;if(CH._idle>=3)fail('abort')}else CH._idle=0}catch(e){}},500);
 function verify(){const n=CH.total;if(CH.cleared.length!==n)return false;for(let i=0;i<n;i++)if(CH.cleared[i].r!==i+1)return false;
- if(performance.now()-CH.rt0<n*1500)return false;if(ledger().done[CH.id])return false;return true}
-function victory(){if(CH.done||CH.ending)return;CH.ending=true;
+ if(performance.now()-CH.rt0<n*1500)return false;if((CH.joinR||0)>1)return false;if(ledger().done[CH.id])return false;return true}
+function victory(){if(CH.done||CH.ending)return;CH.ending=true;coRes(1);
  const ok=verify(),diff=CH.diff,map=CH.map,id=CH.id,mapName=(MAPS[map]||{}).n||'';let reveal=null;
  if(ok){CH.done=true;const L=ledger();L.done[id]={x:'win',t:Date.now(),d:diff};try{localStorage.setItem(LK,JSON.stringify(L))}catch(e){}
   const luck=LUCK.total(),p=odds(diff,luck),r0=rollRarity(p),pk=pickItem(r0,diff),at=Date.now(),base={mid:id,diff,map,mapName,at,src:'CHALLENGE',luck};
@@ -7999,6 +8013,43 @@ function victory(){if(CH.done||CH.ending)return;CH.ending=true;
  toLobby(ok?'🏆 CHALLENGE COMPLETE · rewards in MAILBOX':'Challenge result could not be verified · no rewards');
  CH.on=false;restore();if(reveal)setTimeout(()=>showReveal(reveal,diff),350);try{AudioManager.sting('win')}catch(e){}}
 CH.victory=victory;
+// ================================================================= v94: CO-OP CHALLENGE (host-authoritative, rides the existing co-op room sync)
+// HOST runs the real round engine (update/next/spawn/boss) and broadcasts s.c = round state in every 12 Hz snapshot.
+// CLIENTS run cUpdate(): they never spawn anything — they mirror round / timer / enemies / boss HP / win-lose from the host.
+// Difficulty scaling is host-side only and uses the number of OTHER players (coN): solo (coN=0) is exactly the original balance.
+const coHost=()=>{try{return!!(COOP.on&&COOP.host)}catch(e){return false}};
+const coCli=()=>{try{return!!(COOP.on&&!COOP.host)}catch(e){return false}};
+const coN=()=>coHost()?Math.max(0,COOP.np|0):0;
+const coPre=()=>{try{return COOP.on?'CO-OP '+(1+COOP.np)+'P · ':''}catch(e){return''}};
+const mmss=sec=>{sec=Math.max(0,Math.floor(sec));return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')};
+const coTm=()=>{try{return COOP.on?' · '+mmss(coHost()?(performance.now()-CH.rt0)/1000:((CH.cs&&CH.cs.e)||0)):''}catch(e){return''}};
+// host: remember the result for ~2.6 s so every client receives it in the snapshot, then close the room match (room stays open)
+function coRes(res){if(!coHost()||CH.cres)return;const id=CH.id;
+ CH.cres={res,id,r:CH.round,t:CH.total,d:CH.diff,k:CH.cleared.length,e:Math.round((performance.now()-CH.rt0)/1000),until:performance.now()+2600};
+ setTimeout(()=>{if(CH.cres&&CH.cres.id===id)CH.cres=null;try{if(COOP.on&&COOP.host)coopEnd(res===1?'🏆 CHALLENGE COMPLETE · rewards in MAILBOX':'✖ CHALLENGE FAILED · no rewards')}catch(e){}},2600)}
+{const _h=hostState;hostState=function(){const s=_h.apply(this,arguments);
+ try{if(s&&s.st){const R=CH.cres;
+   if(R)s.c={r:R.r,t:R.t,d:R.d==='h'?1:0,l:0,b:0,w:0,k:R.k,e:R.e,n:1+COOP.np,res:R.res};
+   else if(CH.on)s.c={r:CH.round,t:CH.total,d:CH.diff==='h'?1:0,l:SV.left|0,b:Math.ceil(Math.max(0,SV.brk)),w:SV.bwait>0?1:0,k:CH.cleared.length,e:Math.round((performance.now()-CH.rt0)/1000),n:1+COOP.np,res:0};
+   if(s.c&&s.e)for(const e of s.e){const o=bots[e[0]];e[7]=o&&o._chel?1:0}}}catch(e){}
+ return s}}
+// client: mirror the host's round state (no local spawning, no local win/lose decisions)
+function cUpdate(dt){const wv=q('wv');wv.style.display='block';hud();const sn=COOP.snap,c=sn&&sn.c;if(!c)return;CH.cs=c;
+ if(!CH.synced){CH.synced=1;CH.joinR=c.r|0;CH.rt0=performance.now()-(c.e|0)*1000;CH.total=c.t|0||CH.total}
+ while(CH.cleared.length<(c.k|0))CH.cleared.push({r:CH.cleared.length+1,t:Math.round(performance.now()-CH.rt0)});
+ if(c.res&&!CH.ending){CH.round=c.r|0;if(c.res===1){CH.rt0=Math.min(CH.rt0,performance.now()-(c.e|0)*1000);victory()}else fail('defeat');
+  setTimeout(()=>{try{if(COOP.on)coopEnd(c.res===1?'🏆 CHALLENGE COMPLETE · rewards in MAILBOX':'✖ CHALLENGE FAILED · no rewards')}catch(e){}},500);return}
+ if((c.r|0)!==CH.round){CH.round=c.r|0;SV.w=0;const r=CH.round;
+  if(r>0){if(r%5===0){const bn=(BDEF[bossFor(r)]||{}).n||'BOSS';banner(r===CH.total?'FINAL ROUND':'BOSS ROUND '+r,bn);say((r===CH.total?'FINAL ROUND · ':'ROUND '+r+' · BOSS · ')+bn)}else say('ROUND '+r+' / '+CH.total);try{tone('sawtooth',220,440,.5,.15);taikoHit()}catch(e){}}}
+ SV.left=c.l|0;SV.brk=c.b|0;SV.bwait=c.w?1:0;
+ if(!G.on||G.cine||G.fin)return;
+ const nm=D().name;
+ if(c.b>0)wv.textContent=coPre()+'⚔ '+nm+' · '+(CH.round?'ROUND '+CH.round+' CLEARED · ':'GET READY · ')+'NEXT ROUND IN '+c.b+coTm();
+ else if(c.w)wv.textContent=coPre()+'⚔ '+nm+' · ROUND '+CH.round+' / '+CH.total+' · BOSS INCOMING'+coTm();
+ else if(BOSS.on)wv.style.display='none';
+ else wv.textContent=coPre()+'⚔ '+nm+' · ROUND '+CH.round+' / '+CH.total+' · '+c.l+' LEFT'+coTm()}
+// team elimination (v86) / host leaving close the room match through coopEnd: make sure the Challenge ledger is closed exactly once
+{const _ce=coopEnd;coopEnd=function(msg){try{if(CH.on&&!CH.ending)fail(/eliminated/i.test(String(msg||''))?'defeat':'abort')}catch(e){}return _ce.apply(this,arguments)}}
 CH._reveal=(v,d)=>showReveal(v,d);   // used by the in-game victory flow (exposed for QA)
 // ================================================================= COSMETIC MODELS (voxel style, attached to the player model)
 const ANIM=[];
@@ -8582,7 +8633,7 @@ function chDraw(){const d=box('chm'),L=LUCK.total(),srcs=LUCK.sources(),first=!d
  else if(S.step===2){bar=`<span class="ar">${X9.ARW}</span><span class="k">STEP 2 / 3</span><span class="d">·</span><span class="k">SELECT MAP</span><span class="d">·</span><span class="g ${S.diff}">${CHC.diff[S.diff].name}</span>`;
   body=vMap(L);ft=`<button class="cx9b" data-a="back">${X9.BACK}BACK</button><span class="ht">${S.map!=null&&MAPS[S.map]?esc(MAPS[S.map].n)+' selected':'Choose where to fight'}</span><span class="cx9sp"></span><button class="cx9b pr" data-a="m-ok" ${S.map==null?'disabled':''}>${X9.CHK}CONFIRM MAP</button>`}
  else{bar=`<span class="ar">${X9.ARW}</span><span class="k">STEP 3 / 3</span><span class="d">·</span><span class="k">READY</span><span class="d">·</span><span class="g ${S.diff}">${CHC.diff[S.diff].name}</span>`;
-  body=vReady(L,srcs);ft=`<button class="cx9b" data-a="back">${X9.BACK}BACK</button><span class="ht">One revive · leaving ends the challenge</span><span class="cx9sp"></span><button class="cx9b pr" data-a="go">${X9.PLAYI}START MATCH</button>`}
+  body=vReady(L,srcs);ft=`<button class="cx9b" data-a="back">${X9.BACK}BACK</button><span class="ht">One revive · leaving ends the challenge</span><span class="cx9sp"></span><button class="cx9b" data-a="coop">CO-OP SQUAD</button><button class="cx9b pr" data-a="go">${X9.PLAYI}START MATCH</button>`}
  const vk=S.tab+(S.tab==='col'?'':S.step),sw=S._vk!==vk;S._vk=vk;
  d.innerHTML=`<div class="bx cx9${first?' op':''}"><div class="cx9in"><div class="cx9h"><span class="cx9em">${X9.EMB}</span><div class="cx9tt"><h2>CHALLENGE MODE</h2><small>NORMAL ${CHC.rounds.n} · HARD ${CHC.rounds.h} ROUNDS · EXCLUSIVE COSMETICS</small></div><span class="cx9st"></span><span class="cx9sp"></span>
 <div class="cx9tb"><button class="cx9b${S.tab=='play'?' on':''}" data-t="play">PLAY</button><button class="cx9b${S.tab=='col'?' on':''}" data-t="col">COLLECTION</button></div><button class="cx9b cx9x" data-a="close" aria-label="Close">${X9.X}</button></div>
@@ -8594,7 +8645,8 @@ box('chm').addEventListener('click',e=>{const t=e.target.closest('[data-t],[data
  if(t.dataset.eq){S.cs=t.dataset.eq;equip(t.dataset.eq);keepDraw();return}if(t.dataset.cf){S.cf=t.dataset.cf;chDraw();const g=box('chm').querySelector('.cx9g');if(g)g.scrollTop=0;return}if(t.dataset.cs){S.cs=t.dataset.cs;keepDraw();return}
  const a=t.dataset.a;if(a==='close'){chClose();return}if(a==='back'){S.step=Math.max(1,S.step-1);chDraw();return}
  if(a==='d-ok'){S.step=2;if(S.map==null)S.map=null;chDraw();return}if(a==='m-ok'){if(S.map==null)return;S.step=3;chDraw();return}
- if(a==='go'){CH.start(S.diff,S.map)}});
+ if(a==='go'){CH.start(S.diff,S.map)}
+ if(a==='coop'){try{COOP.md=S.diff==='h'?'chh':'ch';CFG.map=S.map==null?0:S.map;saveCfg();chClose();try{if(typeof closeHub=='function')closeHub()}catch(e){}panel('coop')}catch(e){console.warn(e)}}});
 // ---------------------------------------------------------------- Mailbox
 function mbOpen(){mbDraw();box('mbx').classList.add('on')}CH.mailbox=mbOpen;
 function when(t){try{return new Date(t).toLocaleString(undefined,{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}catch(e){return''}}

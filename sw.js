@@ -1,5 +1,5 @@
 /* MINI BLOXY service worker — tukar VERSION setiap kali deploy versi baharu */
-const VERSION = "mini-bloxy-v93-lv160";
+const VERSION = "mini-bloxy-v94-coop-challenge";
 
 const CORE = [
   "/",
