@@ -5398,7 +5398,10 @@ var FB7={ok:false,user:null,me:null,F:null,err:''};
   const tryL=async(b,sfx)=>{const[a,au,fs]=await Promise.all([import(b+'firebase-app'+sfx),import(b+'firebase-auth'+sfx),import(b+'firebase-firestore'+sfx)]);return Object.assign({},a,au,fs)};
   try{FB7.F=await tryL(GS,'.js')}catch(e){try{const[a,au,fs]=await Promise.all([import(JD+'app/+esm'),import(JD+'auth/+esm'),import(JD+'firestore/+esm')]);FB7.F=Object.assign({},a,au,fs)}catch(e2){FB7.err='Firebase could not load here ('+(e2&&e2.message||'blocked')+')';throw e2}}return FB7.F}
  let app,auth,db;
- async function init(){const F=await load();if(!app){app=F.initializeApp(FBCFG);auth=F.getAuth(app);db=F.getFirestore(app);try{if(F.getAnalytics&&!window.FB7_MOCK)F.getAnalytics(app)}catch(e){}}FB7.ok=true;return F}
+ async function init(){const F=await load();if(!app){app=F.initializeApp(FBCFG);auth=F.getAuth(app);db=F.getFirestore(app);
+  // v95: test-only hook — pages opened with window.MB_EMU={fs:'127.0.0.1:8080',au:'http://127.0.0.1:9099'} talk to the local Firebase emulators instead of production
+  try{const E=window.MB_EMU;if(E&&F.connectFirestoreEmulator){const[h,p]=String(E.fs).split(':');F.connectFirestoreEmulator(db,h,+p);if(E.au&&F.connectAuthEmulator)F.connectAuthEmulator(auth,E.au,{disableWarnings:true})}}catch(e){console.warn('emu',e)}
+  try{if(F.getAnalytics&&!window.FB7_MOCK&&!window.MB_EMU)F.getAnalytics(app)}catch(e){}}FB7.ok=true;FB7.db=db;FB7.auth=auth;return F}
  FB7.init=init;
  const D=(...p)=>FB7.F.doc(db,...p),C=n=>FB7.F.collection(db,n);
  // ---------- public profile shape used by the Profile / Friends UI ----------
@@ -6908,7 +6911,7 @@ function own(t,i){try{return t=='weapons'?ECON.gOwn(i):t=='skins'?ECON.sOwn(i):E
 function eqd(t,i){const r=window.ECON&&ECON.rv;try{return t=='weapons'?i===primary():t=='skins'?i===(r?r.s:(+CFG.skin||0)):i===(r?r.g:(+CFG.gd||0))}catch(e){return false}}
 function locked(t,i){try{return t=='weapons'&&!own(t,i)&&LV[i]>lvlNow()}catch(e){return false}}
 function nm(t,i){try{return t=='weapons'?W[i].name:t=='skins'?SKINS[i].n:GDEF[i].n}catch(e){return'?'}}
-function gunSil(w){const a=w&&w.a||'#3a3a44',b=w&&w.b||'#f5c542',u='nxw'+(gunSil.n=(gunSil.n||0)+1);
+function gunSil(w){if(window.GUNART95)try{return GUNART95(w)}catch(e){}const a=w&&w.a||'#3a3a44',b=w&&w.b||'#f5c542',u='nxw'+(gunSil.n=(gunSil.n||0)+1);
  return`<svg viewBox="0 0 96 48"><defs><linearGradient id="${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${b}"/><stop offset=".55" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><path d="M4 22h30l4-5h30v-4h4v4h18v5H72v4H58l-4 7h-7l-4 11h-9l4-12h-9l-8 7H8l4-10H4z" fill="url(#${u})" stroke="#f5c542" stroke-opacity=".7" stroke-width="1" stroke-linejoin="round"/><path d="M40 20h26" stroke="#fff8" stroke-width="1"/></svg>`}
 function icon(t,i){try{if(t=='weapons'){const w=W[i];if(w.ic!=null&&typeof WIC!=='undefined'&&WIC[w.ic])return'<img src="'+WIC[w.ic]+'" alt="">';return gunSil(w)}
  if(t=='guardians')return typeof gdEmblem=='function'?gdEmblem(GDEF[i].k):I.shield;return typeof skinIcon=='function'?skinIcon(SKINS[i]):I.shirt}catch(e){return I.grid}}
@@ -11583,9 +11586,8 @@ body.nxhub.ui85on #rothint{display:none!important}
 #u85 .u-pv .u-stt.ow{color:#6ff0a8}#u85 .u-pv .u-stt.lk{color:#c9a7ff}#u85 .u-pv .u-stt.lo{color:#ff8a8f}
 /* rarity pill (shared by preview + cards) */
 .u85r{display:inline-flex;align-items:center;justify-content:center;height:1.75em;padding:0 1em;border-radius:5px;font-size:.78em;font-weight:900;letter-spacing:.12em;color:var(--tx,#fff);white-space:nowrap;
- background:linear-gradient(180deg,var(--r3) -30%,var(--r1) 40%,var(--r2) 100%);border:1px solid rgba(255,255,255,.35);box-shadow:0 2px 6px rgba(0,0,0,.45),0 0 8px var(--gb)}
-.u85r.r-MYTHIC{background:linear-gradient(90deg,#ff3a6a,#ffb020,#b45cff,#ff3a6a);background-size:220% 100%;animation:u85m 2.6s linear infinite}
-@keyframes u85m{to{background-position:220% 0}}
+ background:linear-gradient(180deg,var(--r3) -30%,var(--r1) 40%,var(--r2) 100%);border:1px solid rgba(255,255,255,.35);box-shadow:0 2px 5px rgba(0,0,0,.45)}
+.u85r.r-MYTHIC{background:linear-gradient(90deg,#ff3a3a,#ff8a2a);}
 /* small badges */
 .u85b{display:inline-flex;align-items:center;gap:3px;height:1.7em;padding:0 .55em;border-radius:5px;font-size:.66em;font-weight:900;letter-spacing:.1em;white-space:nowrap}
 .u85b svg{width:1.15em;height:1.15em}
@@ -11606,7 +11608,7 @@ body.nxhub.ui85on #rothint{display:none!important}
 .u85k{position:relative;display:flex;flex-direction:column;align-items:stretch;min-width:0;min-height:0;padding:0;margin:0;border-radius:11px;cursor:pointer;color:#fff;text-align:center;overflow:visible;
  border:2px solid rgba(var(--rgb,154,116,255),.5);background:radial-gradient(100% 75% at 50% 35%,rgba(var(--rgb,154,116,255),.32) 0%,rgba(60,30,130,.32) 45%,rgba(18,10,42,.92) 100%),linear-gradient(180deg,#2a1858,#160c33);
  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 4px 10px rgba(0,0,0,.35);transition:transform .16s ease,box-shadow .2s ease,border-color .2s ease,filter .2s ease;-webkit-tap-highlight-color:transparent}
-.u85k .u-a{position:relative;flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;padding:14% 9% 4%;filter:drop-shadow(0 5px 5px rgba(0,0,0,.55));transition:transform .2s ease}
+.u85k .u-a{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:12% 10% 6%;filter:drop-shadow(0 5px 5px rgba(0,0,0,.55));transition:transform .2s ease}
 .u85k .u-nm{flex:none;display:block;padding:0 6px;font-size:.82em;font-weight:900;letter-spacing:.03em;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f1ecff}
 .u85k .u-pr{flex:none;display:flex;align-items:center;justify-content:center;gap:.3em;height:1.6em;padding:0 4px;font-size:.78em;font-weight:900;color:#ffd34d;white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums}
 .u85k .u-pr svg{width:1.2em;height:1.2em;flex:none}
@@ -11620,9 +11622,8 @@ body.nxhub.ui85on #rothint{display:none!important}
 .u85k .u-lv svg{width:1.1em;height:1.1em;fill:currentColor}
 .u85k.klk .u-a{filter:grayscale(.65) brightness(.55) drop-shadow(0 5px 5px rgba(0,0,0,.55))}
 .u85k.kno .u-a{filter:brightness(.88) drop-shadow(0 5px 5px rgba(0,0,0,.55))}
-.u85k.ksel{border-color:#ffd34d;box-shadow:0 0 0 1px #fff0b0,0 0 16px rgba(255,200,60,.45),inset 0 0 18px rgba(255,211,77,.18);transform:translateY(-2px);z-index:1}
+.u85k.ksel{border-color:#ffd34d;box-shadow:0 0 0 1px #fff0b0,0 0 10px rgba(255,200,60,.3),inset 0 0 14px rgba(255,211,77,.12);transform:translateY(-2px);z-index:1}
 .u85k.ksel .u-a{transform:scale(1.06)}
-.u85k.ksel::before{content:"";position:absolute;inset:-2px;border-radius:11px;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,0) 35%,rgba(255,240,180,.35) 50%,rgba(255,255,255,0) 65%);background-size:250% 100%;animation:u85sh 2.4s ease-in-out infinite;mix-blend-mode:screen}
 @keyframes u85sh{from{background-position:130% 0}to{background-position:-130% 0}}
 .u85k:active{transform:scale(.97)}
 @media (hover:hover){.u85k:not(.ksel):hover{transform:translateY(-2px);border-color:rgba(255,211,77,.7);filter:brightness(1.08)}}
@@ -11656,6 +11657,24 @@ body.nxhub.ui85on #rothint{display:none!important}
  #u85 .u-pg{grid-column:1;grid-row:4}
  #u85 .u-cu span.u-d{display:none}
 }
+/* v95: ownership filter (ALL / OWNED / STORE) shared by every category */
+#u85 .u-ow{margin-left:auto;display:flex;gap:4px;flex:none}
+#u85 .u-ow button{flex:none;min-width:0;height:clamp(26px,5.4vh,36px);padding:0 .9em;border-radius:7px;border:1px solid rgba(255,211,77,.3);background:rgba(10,5,26,.55);color:#e2d4ff;font-size:.86em;font-weight:900;letter-spacing:.08em;cursor:pointer;white-space:nowrap}
+#u85 .u-ow button small{margin-left:.4em;opacity:.6;font-weight:800}
+#u85 .u-ow button.on{color:#2a1600;background:linear-gradient(180deg,#fff1ad,#ffd34d 45%,#e39a0e);border-color:#fff0b0}
+@media (hover:hover){#u85 .u-ow button:not(.on):hover{color:#fff;border-color:rgba(255,211,77,.7)}}
+/* v95: live character window (the page's own 3D character shows through a hole punched in the panel) */
+#u85.lv3 .u-pv{background:transparent;box-shadow:none;border-color:rgba(255,211,77,.4)}
+#u85.lv3 .u-pv .u-ar>.u-a,#u85.lv3 .u-pv .u-ar::before,#u85.lv3 .u-pv .u-ar::after{opacity:0}
+#u85 .u-vt{height:clamp(24px,4.8vh,32px);padding:0 .8em;font-size:.72em}
+#u85 .u-lv3{display:none;position:absolute;z-index:6;touch-action:none;cursor:grab;border-radius:10px;border:2px solid rgba(255,211,77,.55);box-shadow:inset 0 0 22px rgba(10,4,30,.55);user-select:none;-webkit-user-select:none}
+#u85 .u-lv3:active{cursor:grabbing}
+#u85 .u-lv3 .u-vt{position:absolute;top:6px;right:6px}
+#u85 .u-lv3 .l-tag{position:absolute;top:6px;left:6px}
+#u85 .u-lv3 .l-hint{position:absolute;left:0;right:0;bottom:calc(var(--u85bh)*.82 + 12px);text-align:center;font-size:.7em;font-weight:900;letter-spacing:.2em;color:rgba(255,241,173,.8);text-shadow:0 1px 3px #000;pointer-events:none}
+#u85 .u-lv3 .l-zm{position:absolute;left:0;right:0;bottom:6px;display:flex;justify-content:center;gap:6px}
+#u85 .u-lv3 .l-zm .ub{width:calc(var(--u85bh)*.78);height:calc(var(--u85bh)*.78);min-width:0}
+@media (max-height:420px){#u85 .u-lv3 .l-hint{display:none}}
 @media (prefers-reduced-motion:reduce){#u85 *,.u85k,.u85r{animation:none!important;transition:none!important}}
 
 /* ---------- PVP mode selection (same visual identity) ---------- */
@@ -11728,7 +11747,7 @@ const DEFS='<svg width="0" height="0" style="position:absolute" aria-hidden="tru
 // ---------------------------------------------------------------- rarity identity (one palette for every category)
 const TIERS=['COMMON','RARE','EPIC','LEGENDARY','MYTHIC'];
 const TC={COMMON:['#c9d1dc','#5b6471','#ffffff','#14181f','170,180,196'],RARE:['#3db4ff','#1157c2','#c4ebff','#fff','61,180,255'],EPIC:['#b866ff','#5f1dc0','#ecd6ff','#fff','184,102,255'],
- LEGENDARY:['#ffc83a','#b06e09','#fff2bd','#2a1700','255,200,58'],MYTHIC:['#ff3a4e','#940a1d','#ffc7cd','#fff','255,58,78']};
+ LEGENDARY:['#ffc83a','#b06e09','#fff2bd','#2a1700','255,200,58'],MYTHIC:['#ff6a3a','#a8200e','#ffd0b8','#fff','255,96,52']};
 const tv=t=>{const c=TC[t]||TC.COMMON;return'--r1:'+c[0]+';--r2:'+c[1]+';--r3:'+c[2]+';--tx:'+c[3]+';--rgb:'+c[4]+';--ga:rgba('+c[4]+',.5);--gb:rgba('+c[4]+',.35)'};
 const pill=t=>'<span class="u85r r-'+t+'" style="'+tv(t)+'">'+t+'</span>';
 const tierP=p=>{try{return p>0?ECON.rar(p):'COMMON'}catch(e){return'COMMON'}};
@@ -11777,13 +11796,13 @@ const CATS={
    v.bars=[['POWER',x.pow],['SPEED',x.spd]];v.chips=[['DMG',fmt(x.dmg)],['RPM',fmt(x.rpm)],['MAG',fmt(x.mag)]];
    if(secIdx()===i)v.tag='<span class="u85b s">SECONDARY</span>';return v}},
  skins:{n:'SKINS',ic:IC.shirt,t:'skins',
-  tabs:()=>{const L=A.list('skins').map(r=>r.i),f=fn=>L.filter(fn).length;return[['ALL','ALL',L.length],['CL','CLASSIC',f(i=>!SKINS[i].a)],['AU','AURA',f(i=>SKINS[i].a&&!SKINS[i].fx)],['FX','EFFECTS',f(i=>!!SKINS[i].fx)],['OW','OWNED',f(i=>A.own('skins',i))]].filter(x=>x[0]==='ALL'||x[0]==='OW'||x[2])},
-  items:tab=>A.list('skins').map(r=>r.i).filter(i=>{const k=SKINS[i];return tab==='ALL'||tab==='CL'&&!k.a||tab==='AU'&&k.a&&!k.fx||tab==='FX'&&!!k.fx||tab==='OW'&&A.own('skins',i)}),
+  tabs:()=>{const L=A.list('skins').map(r=>r.i),f=fn=>L.filter(fn).length;return[['ALL','ALL',L.length],['CL','CLASSIC',f(i=>!SKINS[i].a)],['AU','AURA',f(i=>SKINS[i].a&&!SKINS[i].fx)],['FX','EFFECTS',f(i=>!!SKINS[i].fx)]].filter(x=>x[0]==='ALL'||x[2])},
+  items:tab=>A.list('skins').map(r=>r.i).filter(i=>{const k=SKINS[i];return tab==='ALL'||tab==='CL'&&!k.a||tab==='AU'&&k.a&&!k.fx||tab==='FX'&&!!k.fx}),
   view(i){const v=nxView('skins',i),k=SKINS[i]||{};v.desc=k.d||'Character skin';
    v.chips=[['AURA',k.a?'YES':'—'],['EFFECT',k.fx?String(k.fx).toUpperCase():k.snow?'SNOW':'—']];if(k.gm)v.tag='<span class="u85b s">GM</span>';return v}},
  guardians:{n:'GUARDIANS',ic:IC.shield,t:'guardians',
-  tabs:()=>{const L=A.list('guardians').map(r=>r.i),o=L.filter(i=>A.own('guardians',i)).length;return[['ALL','ALL',L.length],['OW','OWNED',o],['ST','STORE',L.length-o]]},
-  items:tab=>A.list('guardians').map(r=>r.i).filter(i=>tab==='ALL'||tab==='OW'&&A.own('guardians',i)||tab==='ST'&&!A.own('guardians',i)),
+  tabs:()=>[['ALL','ALL',A.list('guardians').length]],
+  items:tab=>A.list('guardians').map(r=>r.i),
   view(i){const v=nxView('guardians',i),g=GDEF[i]||{};v.desc=g.d||'Spirit guardian';const dr=Math.round((+g.dr||0)*100);
    v.bars=[['DEFENSE',dr]];v.chips=[['DMG TAKEN','−'+dr+'%'],['ARROW',(g.fa||'—').toUpperCase()]];return v}},
  acc:{n:'ACCESSORIES',ic:IC.star,t:'acc',acc:true}};
@@ -11803,20 +11822,20 @@ function accArt(it){try{if(it.tab==='weapon')return'<span class="gun">'+gunIcon(
   if(it.tab==='back'&&typeof WGT!=='undefined'&&WGT[it.id])return'<span class="img" style="background-image:url(&quot;'+WGT[it.id]+'&quot;)"></span>';
   return itemIcon(it.tab,it.id,it.c)}catch(e){return IC.star}}
 Object.assign(CATS.acc,{
- tabs:()=>[['ALL','ALL',slots().reduce((n,k)=>n+accList(k).filter(it=>it.id!=='none').length,0)]].concat(slots().map(k=>[k,SLOTN[k]||k.toUpperCase(),accList(k).length])),
- items:tab=>tab==='ALL'?slots().flatMap(k=>accList(k).filter(it=>it.id!=='none')).map(it=>it.tab+':'+it.id):accList(tab).map(it=>it.tab+':'+it.id),
+ tabs:()=>[['ALL','ALL',slots().reduce((n,k)=>n+accList(k).filter(it=>it.id!=='none').length,0)]].concat(slots().map(k=>[k,SLOTN[k]||k.toUpperCase(),accList(k).filter(it=>it.id!=='none').length])),
+ items:tab=>tab==='ALL'?slots().flatMap(k=>accList(k).filter(it=>it.id!=='none')).map(it=>it.tab+':'+it.id):accList(tab).filter(it=>it.id!=='none').map(it=>it.tab+':'+it.id),
  view(key){const[tab,id]=split(key),it=accFind(tab,id);if(!it)return null;const o=accOwn(it),e=accCur(tab)===id,cf=U.acf===key,poor=!o&&coins()<it.p,pv=!e&&tryId(tab)===id;
   return{o,e,lk:false,lv:0,p:{c:'g',v:it.p},cf,poor,bal:coins(),tier:it.gm?'MYTHIC':tierP(it.p),nw:false,art:accArt(it),name:it.n,
    desc:(it.d?it.d+' · ':'')+(SLOTD[tab]||''),chips:[['SLOT',SLOTN[tab]||tab.toUpperCase()],['STATUS',e?'WORN':o?'OWNED':pv?'TRYING ON':'FOR SALE']],
-   tag:pv?'<span class="u85b v">PREVIEW</span>':it.gm?'<span class="u85b s">GM</span>':'',un:e&&tab!=='weapon'&&id!=='none',wide:tab==='weapon',gmItem:!!it.gm}}});
+   tag:pv?'<span class="u85b v">PREVIEW</span>':it.gm?'<span class="u85b s">GM</span>':'',un:e&&tab!=='weapon'&&id!=='none',wide:tab==='weapon',gmItem:!!it.gm,pv,tryable:!e&&id!=='none'}}});
 function split(k){const s=String(k),j=s.indexOf(':');return[s.slice(0,j),s.slice(j+1)]}
 
 // ---------------------------------------------------------------- state
 const U=window.UI85={cat:'weapons',tab:{weapons:'ALL',skins:'ALL',guardians:'ALL',acc:'ALL'},page:{weapons:0,skins:0,guardians:0,acc:0},sel:{weapons:null,skins:null,guardians:null,acc:null},
  acf:null,acft:0,L:{cols:3,rows:2,per:6,ch:150,cg:10},lastKey:'',lastCat:'',busy:false};
-U.CATS=CATS;U.ORDER=ORDER;   // v86: extension point (custom categories set x:true and bring their own sel0/act/actions/extra)
+U.CATS=CATS;U.ORDER=ORDER;U.wcat=wcat;U.ow={weapons:'ALL',skins:'ALL',guardians:'ALL',acc:'ALL'};   // v95: ALL / OWNED / STORE for every category   // v86: extension point (custom categories set x:true and bring their own sel0/act/actions/extra)
 const nxT=c=>CATS[c]&&!CATS[c].acc&&!CATS[c].x?CATS[c].t:null;
-function defSel(c){if(CATS[c]&&CATS[c].x)return CATS[c].sel0();if(c==='acc'){const k=slots().find(s=>accCur(s)!=='none')||'weapon';return k+':'+accCur(k)}
+function defSel(c){if(CATS[c]&&CATS[c].x)return CATS[c].sel0();if(c==='acc'){const tb=U.tab.acc,k=slots().includes(tb)?tb:(slots().find(s=>accCur(s)!=='none')||'weapon');if(accCur(k)!=='none')return k+':'+accCur(k);const f=accList(k).find(it=>it.id!=='none');return f?k+':'+f.id:k+':none'}
  const t=nxT(c);try{if(c==='weapons')return A.primary();const L=A.list(t).map(r=>r.i);return L.find(i=>A.eqd(t,i))??L[0]}catch(e){return 0}}
 function curSel(){const c=U.cat,t=nxT(c);
  if(CATS[c]&&CATS[c].x){let s=U.sel[c];if(s==null||!CATS[c].view(s))s=U.sel[c]=CATS[c].sel0();return s}
@@ -11845,10 +11864,13 @@ function layout(){let w=0,h=0;try{const r=R.gw.getBoundingClientRect();w=r.width
  const ok=w>80&&h>80;if(!ok){w=Math.min(innerWidth*.62,820);h=Math.max(150,innerHeight*.5)}
  const cg=w<420?6:Math.round(Math.max(7,Math.min(12,w/70)));const tgt=h<230?92:h<330?108:h<460?128:148;
  const cols=Math.max(2,Math.min(6,Math.floor((w+cg)/(tgt+cg))));const cw=(w-cg*(cols-1))/cols;
- const rows=Math.max(1,Math.min(4,Math.floor((h+cg)/(cw*1.02+cg))));const ch=Math.max(70,Math.min(cw*1.32,(h-cg*(rows-1))/rows-2));
+ // v95: rows come from a minimum card height, then the cards stretch to use the whole grid height (no big empty area under a single row)
+ const minH=Math.max(96,Math.min(cw*.98,170));const rows=Math.max(1,Math.min(4,Math.floor((h+cg)/(minH+cg))));const ch=Math.max(84,Math.min(cw*1.4,Math.floor((h-cg*(rows-1))/rows)-1));
  return{cols,rows,per:cols*rows,ch:Math.floor(ch),cg,ok}}
 
 // ---------------------------------------------------------------- render
+function isOwn(c,k){try{if(CATS[c].x)return true;if(c==='acc'){const[tab,id]=split(k);return accOwn(accFind(tab,id))}return!!A.own(nxT(c),+k)}catch(e){return true}}
+function lst(c){const L=CATS[c].items(U.tab[c]);if(CATS[c].x||U.ow[c]==='ALL')return L;return L.filter(k=>isOwn(c,k)===(U.ow[c]==='OW'))}
 function priceTxt(p){return(p.c==='d'?IC.dia:IC.coin)+fmt(p.v)}
 function card(key,v,sel){const c=U.cat,wide=c==='weapons'||v.wide;
  let pr;if(v.e)pr='<span class="u-pr ow">EQUIPPED</span>';else if(v.o)pr='<span class="u-pr ow">OWNED</span>';else if(v.lk)pr='<span class="u-pr lk">REQUIRES LV '+v.lv+'</span>';
@@ -11867,31 +11889,55 @@ function actions(v){const c=U.cat;let m;
  else if(v.poor)m=`<button class="ub ub-lk u-mn" data-u="main">${IC.lock}<span>NEED ${fmt(v.p.v-v.bal)} MORE</span></button>`;
  else m=`<button class="ub ub-gold u-mn" data-u="main">${v.p.c==='d'?IC.dia:IC.coin}<span>BUY · ${fmt(v.p.v)}</span></button>`;
  let s='';if(c==='weapons')s=`<button class="ub ub-up" data-u="upg">${IC.up}<span>UPGRADE</span></button>`;else if(v.un)s=`<button class="ub ub-un" data-u="un">${IC.minus}<span>UNEQUIP</span></button>`;
+ else if(c==='acc'&&v.tryable)s=`<button class="ub ub-up" data-u="try">${IC.eye}<span>${v.pv?'STOP PREVIEW':'TRY ON'}</span></button>`;
  R.ac.innerHTML=m+s}
-function preview(key,v){if(!v){R.art.innerHTML='';R.inf.innerHTML='';return}
+function preview(key,v){if(!v){R.art.innerHTML='';R.inf.innerHTML='';liveSet(false);return}
+ liveSet(wantLive(U.cat,key)&&LIVE.mode==='char',v);
  const c=U.cat,wide=c==='weapons'||v.wide;R.pv.style.cssText=tv(v.tier);R.art.className='u-a'+(wide?' w':'')+(/^\s*<img(?![^>]*data-k)/.test(v.art)?' im':'');R.art.innerHTML=v.art;
- R.bdg.innerHTML=(v.nw?'<span class="u85b n">NEW</span>':'')+(v.tag||'');
+
  const st=v.e?'<span class="u-stt ow">'+IC.check.replace('<svg','<svg style="fill:none;stroke:currentColor;stroke-width:3.4"')+'EQUIPPED</span>':v.o?'<span class="u-stt ow">OWNED</span>':v.lk?'<span class="u-stt lk">'+IC.lock.replace('<svg','<svg style="fill:currentColor"')+'REQUIRES LEVEL '+v.lv+'</span>':
   !(v.p.v>0)?'<span class="u-stt ow">FREE</span>':'<span class="u-stt'+(v.poor?' lo':'')+'">'+priceTxt(v.p)+'</span>';
  const bars=(v.bars||[]).map(([n,x])=>`<span class="u-br">${n}<span><i style="width:${Math.max(0,Math.min(100,x))}%"></i></span><b>${x}</b></span>`).join('');
  const chips=(v.chips||[]).map(([n,x])=>`<span><small>${n}</small><b>${esc(x)}</b></span>`).join('');
  R.inf.innerHTML=`<h3>${esc(v.name)}</h3>${pill(v.tier)}<p>${esc(v.desc||'')}</p>${bars?'<div class="u-sx">'+bars+'</div>':''}${chips?'<div class="u-ch">'+chips+'</div>':''}${st}`;
  if(U.lastKey!==c+'|'+key){U.lastKey=c+'|'+key;R.pv.classList.remove('chg');void R.pv.offsetWidth;R.pv.classList.add('chg')}}
+// ---- v95 live character preview ------------------------------------------------------------------
+const LIVE=U.live={on:false,mode:'char',zoom:1,rect:null};
+const wantLive=(c,key)=>c==='skins'||(c==='acc'&&split(key)[0]!=='weapon');
+const lv3=document.createElement('div');lv3.className='u-lv3';lv3.innerHTML=`<div class="l-tag"></div><button class="ub u-vt" data-u="vt" aria-label="Show item only"><span>ITEM VIEW</span></button><div class="l-hint">DRAG TO ROTATE</div><div class="l-zm"><button class="ub ub-nav" data-u="zo" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><button class="ub ub-nav" data-u="zr" aria-label="Reset view"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.2-5.1M5 4v4h4"/></svg></button><button class="ub ub-nav" data-u="zi" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></button></div>`;
+root.appendChild(lv3);
+function hole(){const pn=root.querySelector('.u-pn'),bk=root.querySelector('.u-bk');
+ if(!LIVE.on||!vis()){pn.style.clipPath='';bk.style.clipPath='';lv3.style.display='none';LIVE.rect=null;return}
+ const a=R.art.parentNode.getBoundingClientRect(),p=pn.getBoundingClientRect(),b=bk.getBoundingClientRect();if(a.width<40||a.height<40)return;
+ const poly=(r,o)=>{const x1=Math.round(r.left-o.left)+3,y1=Math.round(r.top-o.top)+3,x2=Math.round(r.right-o.left)-3,y2=Math.round(r.bottom-o.top)-3,W=Math.round(o.width),H=Math.round(o.height);return`polygon(evenodd,0 0,${W}px 0,${W}px ${H}px,0 ${H}px,0 0,${x1}px ${y1}px,${x1}px ${y2}px,${x2}px ${y2}px,${x2}px ${y1}px,${x1}px ${y1}px)`};
+ pn.style.clipPath=poly(a,p);bk.style.clipPath=poly(a,b);const r0=root.getBoundingClientRect();
+ lv3.style.cssText='display:block;left:'+(a.left-r0.left)+'px;top:'+(a.top-r0.top)+'px;width:'+a.width+'px;height:'+a.height+'px';LIVE.rect=a}
+function liveSet(on,v){LIVE.on=!!on;root.classList.toggle('lv3',!!on);R.bdg.innerHTML=(v&&!on?(v.nw?'<span class="u85b n">NEW</span>':'')+(v.tag||''):'')+(!on&&v&&wantLive(U.cat,curSel())?'<button class="ub u-vt" data-u="vt" aria-label="Show character"><span>CHARACTER VIEW</span></button>':'');
+ if(on)lv3.querySelector('.l-tag').innerHTML=(v.tag||'');requestAnimationFrame(hole);setTimeout(hole,320)}
+{let id=null;lv3.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;id=e.pointerId;try{PRV.lx=e.clientX;PRV.drag=1;PRV.v=0}catch(_){}try{lv3.setPointerCapture(id)}catch(_){}});
+ lv3.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;try{const dx=e.clientX-PRV.lx;PRV.lx=e.clientX;PRV.yaw+=dx*.012;PRV.v=dx*.012;PRV.idle=0}catch(_){}});
+ const up=e=>{if(e.pointerId!==id)return;id=null;try{PRV.drag=0}catch(_){}};lv3.addEventListener('pointerup',up);lv3.addEventListener('pointercancel',up);
+ lv3.addEventListener('wheel',e=>{e.preventDefault();LIVE.zoom=Math.max(.6,Math.min(2,LIVE.zoom*(e.deltaY<0?1.08:1/1.08)))},{passive:false})}
+// camera: wraps the menu preview() so the real character (with the TRY-ON outfit / skin already applied by the original code) fills the window
+{const _pv=window.preview;if(typeof _pv==='function'){window.preview=function(){const r=_pv.apply(this,arguments);
+  try{if(!LIVE.on||!LIVE.rect||!vis()||(window.G&&G.on))return r;const w=innerWidth,h=innerHeight,a=LIVE.rect,cx=a.left+a.width/2,cy=a.top+a.height/2,p=pm.position;
+   const d=(2.05*h)/(.9*a.height*2*Math.tan(C.fov*Math.PI/360))/LIVE.zoom;C.position.set(p.x,p.y+1.0,p.z+d);C.lookAt(p.x,p.y+1.0,p.z);C.setViewOffset(w,h,w/2-cx,h/2-cy,w,h)}catch(e){}return r}}}
 function head(){const C=CATS[U.cat];R.tt.querySelector('.u-ic').innerHTML=C.ic;R.tt.querySelector('b').textContent=C.n;
  R.ct.innerHTML=ORDER.map(k=>`<button class="${k===U.cat?'on':''}" data-cat="${k}" aria-label="${CATS[k].n}">${CATS[k].ic}<span>${CATS[k].n}</span></button>`).join('');
  const tabs=C.tabs();if(!tabs.some(t=>t[0]===U.tab[U.cat]))U.tab[U.cat]='ALL';
- R.sb.innerHTML=tabs.map(([k,n,c])=>`<button class="${k===U.tab[U.cat]?'on':''}" data-tab="${esc(k)}">${esc(n)}${c!=null?'<small>'+c+'</small>':''}</button>`).join('');
+ const base=C.items(U.tab[U.cat]),oc=k=>k==='ALL'?base.length:base.filter(x=>isOwn(U.cat,x)===(k==='OW')).length,own=C.x?'':`<span class="u-ow">${[['ALL','ALL'],['OW','OWNED'],['ST','STORE']].map(([k,n])=>`<button class="${U.ow[U.cat]===k?'on':''}" data-ow="${k}">${n}<small>${oc(k)}</small></button>`).join('')}</span>`;
+ R.sb.innerHTML=(tabs.length>1?tabs.map(([k,n,c])=>`<button class="${k===U.tab[U.cat]?'on':''}" data-tab="${esc(k)}">${esc(n)}${c!=null?'<small>'+c+'</small>':''}</button>`).join(''):'')+own;
  money()}
 function money(){const g=fmt(coins()),d=fmt(dia());if(R.gb.textContent!==g){if(R.gb.textContent!=='0'){R.gb.parentNode.classList.remove('pop');void R.gb.offsetWidth;R.gb.parentNode.classList.add('pop')}R.gb.textContent=g}if(R.db.textContent!==d)R.db.textContent=d}
 function render(opt){if(U.busy)return;U.busy=true;try{
  const c=U.cat,C=CATS[c];head();
- const L=C.items(U.tab[c]),s=curSel(),Lay=U.L=layout();
+ const L=lst(c),s=curSel(),Lay=U.L=layout();
  const pages=Math.max(1,Math.ceil(L.length/Lay.per));
  if(opt&&opt.reveal){const at=L.findIndex(k=>same(k,s));if(at>=0)U.page[c]=Math.floor(at/Lay.per)}
  U.page[c]=Math.max(0,Math.min(pages-1,U.page[c]|0));const pg=U.page[c];
  R.gr.style.setProperty('--cols',Lay.cols);R.gr.style.setProperty('--ch',Lay.ch+'px');R.gr.style.setProperty('--cg',Lay.cg+'px');
  const V=L.slice(pg*Lay.per,pg*Lay.per+Lay.per);
- R.gr.innerHTML=V.length?V.map(k=>{const v=C.view(k);return v?card(k,v,same(k,s)):''}).join(''):`<div class="u-em"><b>NOTHING HERE YET</b>Try another tab.</div>`;
+ R.gr.innerHTML=V.length?V.map(k=>{const v=C.view(k);return v?card(k,v,same(k,s)):''}).join(''):`<div class="u-em"><b>${U.ow[c]==='OW'?'YOU OWN NOTHING HERE YET':U.ow[c]==='ST'?'EVERYTHING HERE IS OWNED':'NOTHING HERE YET'}</b>Try another filter.</div>`;
  if(opt&&opt.dir){R.gr.style.setProperty('--pgd',(opt.dir>0?14:-14)+'px');R.gr.classList.remove('pg');void R.gr.offsetWidth;R.gr.classList.add('pg')}
  R.pgn.textContent=(pg+1)+' / '+pages;R.prev.disabled=pg<=0;R.next.disabled=pg>=pages-1;R.cnt.textContent=L.length+' ITEM'+(L.length===1?'':'S');
  const v=C.view(s);preview(s,v);actions(v);
@@ -11900,7 +11946,7 @@ function render(opt){if(U.busy)return;U.busy=true;try{
 
 // ---------------------------------------------------------------- mount (NX68 render hook)
 const vis=()=>iv.classList.contains('ui85')&&iv.classList.contains('on')&&NX.hub;
-function off(){iv.classList.remove('ui85');document.body.classList.remove('ui85on');accRevert()}
+function off(){iv.classList.remove('ui85');document.body.classList.remove('ui85on');accRevert();try{LIVE.on=false;LIVE.rect=null;hole()}catch(e){}}
 function accRevert(){try{if(TRY)tryRevert()}catch(e){}U.acf=null}
 NX.ext=function(kind){if(!NX.hub){off();return false}
  const k=NX.inv;if(k==='all'||k==null)NX.inv=U.cat;else if(CATS[k]){if(U.cat!==k){if(U.cat==='acc')accRevert();U.cat=k}}else{off();return false}
@@ -11915,7 +11961,7 @@ function open(cat,sel){if(!CATS[cat])cat='weapons';try{if(G.on&&!G.pz)return fal
  return true}
 U.open=open;U.render=()=>{if(vis())render()};
 function setCat(k){if(!CATS[k]||k===U.cat)return;tap();try{ECON.revert()}catch(e){}if(U.cat==='acc')accRevert();NX.cf=null;U.acf=null;
- U.cat=k;NX.inv=k;try{NX.sec=(k==='acc'||CATS[k].x)?'shop':k}catch(e){}const t=nxT(k);NX.sel=t&&U.sel[k]!=null?{t,i:U.sel[k]}:null;U.lastCat=k;render({reveal:true})}
+ U.cat=k;U.ow[k]='ALL';U.page[k]=0;NX.inv=k;try{NX.sec=(k==='acc'||CATS[k].x)?'shop':k}catch(e){}const t=nxT(k);NX.sel=t&&U.sel[k]!=null?{t,i:U.sel[k]}:null;U.lastCat=k;render({reveal:true})}
 
 // ---------------------------------------------------------------- actions (every rule runs in the original code)
 function pick(key){const c=U.cat;if(CATS[c].x){if(same(U.sel[c],key))return false;U.sel[c]=key;blip();return true}if(same(U.sel[c],key)&&!(c!=='acc'&&!(NX.sel&&NX.sel.t===nxT(c))))return false;
@@ -11937,8 +11983,9 @@ function accAct(key){const[tab,id]=split(key),it=accFind(tab,id);if(!it)return;
  if(coins()<it.p){U.acf=null;say('Not enough Gold · need '+fmt(it.p-coins())+' more');nope();accLook(tab,id);return}
  if(U.acf!==key){U.acf=key;clearTimeout(U.acft);U.acft=setTimeout(()=>{U.acf=null;if(vis())render()},3000);accLook(tab,id);return}
  U.acf=null;clearTimeout(U.acft);accLook(tab,id);slot(tab);const b=q('trybuy');if(b&&tryId(tab)===id)b.click()}
+function accTry(){const[tab,id]=split(curSel());if(id==='none'||accCur(tab)===id)return;try{if(tryId(tab)===id){tryRevert()}else{if(TRY&&TRY.tab!==tab)tryRevert();tryOn(tab,id)}}catch(e){}render()}
 function accUnequip(){const[tab,id]=split(curSel());if(tab==='weapon'||id==='none'||accCur(tab)!==id)return;try{if(TRY)tryRevert()}catch(e){}legacy(tab,id);render()}
-function page(d){const c=U.cat,L=CATS[c].items(U.tab[c]),pages=Math.max(1,Math.ceil(L.length/U.L.per)),n=Math.max(0,Math.min(pages-1,U.page[c]+d));if(n===U.page[c])return;U.page[c]=n;tap();render({dir:d})}
+function page(d){const c=U.cat,L=lst(c),pages=Math.max(1,Math.ceil(L.length/U.L.per)),n=Math.max(0,Math.min(pages-1,U.page[c]+d));if(n===U.page[c])return;U.page[c]=n;tap();render({dir:d})}
 function back(){tap();off();try{A.show('loadout')}catch(e){}}
 function close(){tap();off();try{A.closeHub()}catch(e){}}
 
@@ -11950,14 +11997,15 @@ root.addEventListener('click',e=>{e.stopPropagation();const t=e.target;
  if(swM){swM=false;if(t.closest('.u-gw'))return}
  const u=t.closest('[data-u]');if(u){const a=u.dataset.u;
   if(a==='close')return close();if(a==='back')return back();if(a==='prev')return page(-1);if(a==='next')return page(1);
-  if(a==='main'){tap();return main()}if(CATS[U.cat].x&&CATS[U.cat].extra){if(CATS[U.cat].extra(a,curSel()))render();return}if(a==='upg'){tap();off();try{A.openOrig('upg')}catch(_){}return}if(a==='un'){tap();return accUnequip()}return}
+  if(a==='main'){tap();return main()}if(CATS[U.cat].x&&CATS[U.cat].extra){if(CATS[U.cat].extra(a,curSel()))render();return}if(a==='upg'){tap();off();try{A.openOrig('upg')}catch(_){}return}if(a==='un'){tap();return accUnequip()}if(a==='try'){tap();return accTry()}if(a==='vt'){tap();LIVE.mode=LIVE.mode==='char'?'item':'char';return render()}if(a==='zi'||a==='zo'||a==='zr'){tap();LIVE.zoom=a==='zr'?1:Math.max(.6,Math.min(2,LIVE.zoom*(a==='zi'?1.18:1/1.18)));try{PRV.idle=0}catch(_){}if(a==='zr'){try{PRV.yaw=0;PRV.v=0}catch(_){}}return}return}
  const ct=t.closest('[data-cat]');if(ct)return setCat(ct.dataset.cat);
+ const ow=t.closest('[data-ow]');if(ow){const k=ow.dataset.ow;if(k!==U.ow[U.cat]){tap();U.ow[U.cat]=k;U.page[U.cat]=0;render()}return}
  const tb=t.closest('[data-tab]');if(tb){const k=tb.dataset.tab;if(k!==U.tab[U.cat]){tap();U.tab[U.cat]=k;U.page[U.cat]=0;render({reveal:true})}return}
  const k=t.closest('.u85k[data-k]');if(k){const key=k.dataset.k;if(pick(key))render();return}});
 addEventListener('keydown',e=>{if(!vis())return;const el=document.activeElement;if(el&&/INPUT|TEXTAREA|SELECT/.test(el.tagName))return;
  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}else if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();page(1)}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();page(-1)}},true);
 let rzT=0;const rz=()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(!vis())return;const n=layout();if(n.per!==U.L.per||n.ch!==U.L.ch||n.cols!==U.L.cols)render({reveal:true})},80)};
-addEventListener('resize',rz);try{new ResizeObserver(rz).observe(R.gw)}catch(e){}
+addEventListener('resize',rz);addEventListener('resize',()=>setTimeout(hole,120));try{new ResizeObserver(rz).observe(R.gw)}catch(e){}
 // keep the overlay honest: hidden hub → release body classes + undo any accessory try-on; live currency
 setInterval(()=>{if(document.body.classList.contains('ui85on')&&!vis())off();else if(vis())money()},300);
 
@@ -14568,6 +14616,364 @@ console.log('[v92] content update ready');
 })();
 
 </script>
+<!--glb95:begin-->
+<script id="glb95">
+// ===== v95: GLOBAL LOBBY BROWSER + LOBBY DETAIL VIEW + cross-device registry (Firestore `lobbies`, public lobbies only) =====
+// Reuses the game's existing Firebase project (FB7). Private rooms are never written anywhere, so they can never be listed.
+// Hosts publish a public lobby doc keyed by their PUBLIC game UID (one live lobby per host => reopening the browser can never duplicate it).
+// Joining is a Firestore transaction (and the rules in firestore.lobbies.rules re-check capacity/status/duplicates on the server).
+// Gameplay itself still runs on the existing co-op (PeerJS) and PVP (WebSocket) systems — this layer only discovers / joins them.
+(function(){'use strict';
+if(window.GLB95)return;
+const $=id=>document.getElementById(id);
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const say=t=>{try{toast(t)}catch(e){console.log('[glb]',t)}};
+const TTL=45000,HB=12000,SWEEP=120000,ENDED_SHOW=20000;   // lobby is hidden when its host heartbeat is older than TTL
+const PVE_MAX=8;
+
+// ---------------------------------------------------------------- registry (Firestore)
+const RG={F:null,db:null,off:0,offOk:false,mine:null,myJoin:null};
+const ms=t=>t&&t.toMillis?t.toMillis():(typeof t==='number'?t:0);
+RG.now=()=>Date.now()+RG.off;
+RG.me=()=>{try{const m=window.FB7&&FB7.me;if(!(FB7.user&&m&&m.uid))return null;const av=/^b:\d{1,3}$/.test(PFS.av||'')?PFS.av:'';return{uid:String(m.uid),name:String(nick()).slice(0,16),av}}catch(e){return null}};
+RG.ready=async()=>{if(RG.db)return true;try{const F=await FB7.init();RG.F=F;RG.db=FB7.db;return !!RG.db}catch(e){return false}};
+RG.syncClock=async()=>{const me=RG.me();if(!me||RG.offOk||!await RG.ready())return;try{const F=RG.F,r=F.doc(RG.db,'lobby_ping',me.uid);await F.setDoc(r,{t:F.serverTimestamp()});const s=await F.getDocFromServer(r);const t=ms(s.data()&&s.data().t);if(t){RG.off=t-Date.now();RG.offOk=true}}catch(e){}};
+// derived, authoritative-looking state: computed from the server doc + server-clock-corrected heartbeat (never from client counters)
+RG.derive=d=>{const age=RG.now()-(ms(d.hb)||RG.now()),pl=(d.players||[]).length,max=+d.max||PVE_MAX;
+ let st=d.status||'waiting',dead=age>TTL;if(st==='ended'&&age>ENDED_SHOW)dead=true;
+ const full=pl>=max;return{st,dead,full,age,pl,max,free:Math.max(0,max-pl),joinable:!dead&&st==='waiting'&&!full,key:dead?'dead':(st==='waiting'&&full)?'full':st}};
+RG.sub=cb=>{let un=null,poll=0,off=false;const emit=s=>{if(!off)cb(s.docs.map(x=>Object.assign({id:x.id},x.data())),'ok')};
+ const start=()=>{if(poll||off)return;const f=async()=>{try{emit(await RG.F.getDocs(RG.F.collection(RG.db,'lobbies')))}catch(e){if(!off)cb(null,'error',e)}};f();poll=setInterval(f,8000)};
+ (async()=>{if(!await RG.ready()){cb(null,'error',new Error('offline'));return}if(off)return;RG.syncClock();
+  try{un=RG.F.onSnapshot(RG.F.collection(RG.db,'lobbies'),emit,()=>{un=null;start()})}catch(e){start()}})();
+ return()=>{off=true;try{un&&un()}catch(e){}clearInterval(poll)}};
+RG.sweep=list=>{const me=RG.me();if(!me)return;list.forEach(d=>{if(RG.now()-(ms(d.hb)||RG.now())>SWEEP&&d.hostUid!==me.uid)RG.F.deleteDoc(RG.F.doc(RG.db,'lobbies',d.id)).catch(()=>{})})};
+const strip=o=>JSON.parse(JSON.stringify(o));   // Firestore rejects undefined values
+const clean=(spec,me)=>{const players=(spec.players||[]).slice(0,spec.max).map(p=>{const o={n:String(p.n||'Player').slice(0,16),u:String(p.u||('~'+(p.n||'')))};if(p.h)o.h=1;if(p.r!=null)o.r=p.r?1:0;if(p.tm!=null)o.tm=p.tm|0;if(p.av)o.av=p.av;if(p.t)o.t=p.t;return o});
+ if(!players.length||!players[0].h){players.unshift({n:me.name,u:me.uid,h:1,av:me.av||undefined});if(players.length>spec.max)players.length=spec.max}
+ players[0].u=me.uid;players[0].h=1;const seen=new Set();const L=players.filter(p=>!seen.has(p.u)&&seen.add(p.u));
+ return strip({hostUid:me.uid,hostName:me.name,hostAv:me.av||'',name:String(spec.name||me.name+"'s lobby").slice(0,32),cat:spec.cat,mode:String(spec.mode).slice(0,24),modeName:String(spec.modeName||spec.mode).slice(0,28),map:String(spec.map),mapName:String(spec.mapName||'').slice(0,28),
+  mapIdx:spec.mapIdx==null?-1:spec.mapIdx|0,max:spec.max,status:spec.status,players:L,uids:L.map(p=>p.u),code:String(spec.code||''),diff:spec.diff||'',round:spec.round|0,teams:spec.teams?1:0,pub:1,v:1})};
+RG.publish=async(spec)=>{const me=RG.me();if(!me)throw new Error('login');if(!await RG.ready())throw new Error('offline');
+ const F=RG.F,ref=F.doc(RG.db,'lobbies',me.uid),d=clean(spec,me);
+ if(!RG.mine||RG.mine.uid!==me.uid){d.ct=RG.now();d.lid=me.uid+'-'+Date.now().toString(36);RG.mine={uid:me.uid,ct:d.ct,lid:d.lid}}else{d.ct=RG.mine.ct;d.lid=RG.mine.lid}
+ d.hb=F.serverTimestamp();await F.setDoc(ref,d);return d};
+RG.unpublish=async()=>{const m=RG.mine;RG.mine=null;if(!m||!RG.db)return;try{await RG.F.deleteDoc(RG.F.doc(RG.db,'lobbies',m.uid))}catch(e){}};
+RG.join=async hostUid=>{const me=RG.me();if(!me)return{err:'login'};if(!await RG.ready())return{err:'offline'};const F=RG.F;
+ try{const mine=await F.getDocs(F.query(F.collection(RG.db,'lobbies'),F.where('uids','array-contains',me.uid)));
+  if(mine.docs.some(x=>x.id!==hostUid&&!RG.derive(x.data()).dead))return{err:'other'}}catch(e){}
+ try{return await F.runTransaction(RG.db,async tx=>{const ref=F.doc(RG.db,'lobbies',hostUid),s=await tx.get(ref);if(!s.exists())throw{e:'gone'};const d=s.data(),v=RG.derive(d);
+   if(d.hostUid===me.uid)throw{e:'own'};if(v.dead)throw{e:'gone'};
+   if((d.uids||[]).includes(me.uid))return{ok:1,d,again:1};
+   if(d.status!=='waiting')throw{e:'status',st:d.status};if(v.full)throw{e:'full'};
+   tx.update(ref,{players:[...d.players,{n:me.name,u:me.uid,t:Date.now(),av:me.av||undefined}].map(p=>JSON.parse(JSON.stringify(p))),uids:[...d.uids,me.uid]});
+   return{ok:1,d}})}
+ catch(e){if(e&&e.e)return{err:e.e,st:e.st};const c=(e&&e.code)||'';return{err:/permission/.test(c)?'denied':/unavailable|network/.test(c)?'offline':'fail',m:e&&e.message}}};
+RG.leave=async hostUid=>{const me=RG.me();if(!me||!RG.db)return;const F=RG.F;try{await F.runTransaction(RG.db,async tx=>{const ref=F.doc(RG.db,'lobbies',hostUid),s=await tx.get(ref);if(!s.exists())return;const d=s.data();if(!(d.uids||[]).includes(me.uid)||d.hostUid===me.uid)return;
+  tx.update(ref,{players:d.players.filter(p=>p.u!==me.uid),uids:d.uids.filter(u=>u!==me.uid)})})}catch(e){}};
+const ERR={login:'Log in to join lobbies (guests can browse only)',offline:'Could not reach the lobby service · check your connection',gone:'That lobby has just closed',full:'Lobby is full',own:'This is your own lobby',other:'You are already in another lobby · leave it first',denied:'The lobby service refused the request',fail:'Could not join the lobby'};
+const errTxt=r=>r.err==='status'?(r.st==='ingame'?'Match already in progress':'Match is starting · joining is closed'):(ERR[r.err]||ERR.fail);
+
+// ---------------------------------------------------------------- host publisher: mirrors the real co-op / PVP room into the registry
+const PUBK='mb95_pub';let PUB={pve:0,pvp:0,name:''};try{PUB=Object.assign(PUB,JSON.parse(localStorage.getItem(PUBK)||'{}'))}catch(e){}
+const savePub=()=>{try{localStorage.setItem(PUBK,JSON.stringify(PUB))}catch(e){}};
+const fixedRoom=c=>{try{return Object.values(MB_NET.rooms).includes(c)}catch(e){return false}};
+function specPve(me){if(typeof NET==='undefined'||!NET||!COOP.host||!PUB.pve||fixedRoom(COOP.code))return null;
+ let L=[];try{L=sqPlayers()}catch(e){}const pl=L.map((p,i)=>({n:p.me?me.name:p.n,u:p.me?me.uid:(p.s&&p.s.u?String(p.s.u):''),h:i===0?1:0,r:p.rd?1:0}));if(!pl.length)pl.push({n:me.name,u:me.uid,h:1});
+ const md=COOP.md||'s',M=(window.SQM&&SQM[md])||['SURVIVAL'],mi=(CFG.map|0),mp=(typeof MAPS!=='undefined'&&MAPS[mi])||{n:'Map '+mi};
+ const on=!!(COOP.on&&COOP.started);let rd=0;try{if(on&&window.SV&&+SV.w>0)rd=+SV.w|0}catch(e){}
+ return{name:PUB.name||me.name+"'s squad",cat:'pve',mode:md,modeName:M[0],map:String(mi),mapName:mp.n,mapIdx:mi,max:PVE_MAX,status:on?'ingame':'waiting',players:pl,code:COOP.code,diff:md==='ch'?'NORMAL':md==='chh'?'HARD':'',round:rd}}
+function specPvp(me){const P=window.PVP,PS=window.PVP_PLAYER_STATE;if(!P||!P.room||!PUB.pvp||!PS)return null;const r=P.room;if(!r.priv||r.host!==PS.id||!r.code||r.ai||(window.PVP&&P.net&&P.net.local))return null;
+ const cfg=(window.PVP_MODES||{})[r.mode];if(!cfg)return null;const mid=r.map||'dustfront',mp=((window.PVP_MAPS||[]).find(x=>x.id===mid))||{name:String(mid).toUpperCase()};
+ const st={lobby:'waiting',countdown:'starting',live:'ingame',roundend:'ingame',ended:'ended'}[r.phase]||'waiting';
+ return{name:PUB.name||me.name+"'s "+cfg.name,cat:'pvp',mode:r.mode,modeName:cfg.name,map:String(mid),mapName:mp.name,mapIdx:-1,max:cfg.max,status:st,teams:cfg.teams?1:0,code:r.code,
+  players:(r.players||[]).map(p=>({n:p.n,u:p.id===PS.id?me.uid:'',h:p.id===r.host?1:0,r:p.rd?1:0,tm:cfg.teams?p.tm:null}))}}
+const HS={key:'',last:0,busy:0,un:null,sig:''};
+function merge(spec,doc,me){const old=(doc&&doc.players)||[],now=Date.now(),byU=new Map(old.map(p=>[p.u,p])),byN=new Map(old.map(p=>[p.n,p]));
+ const act=spec.players.map(p=>{const o=(p.u&&byU.get(p.u))||byN.get(p.n);return Object.assign({},p,{u:p.u||(o&&!String(o.u).startsWith('~')?o.u:'~'+p.n),av:(o&&o.av)||undefined})});
+ const have=new Set(act.map(p=>p.u)),names=new Set(act.map(p=>p.n));
+ old.forEach(p=>{if(p.t&&!have.has(p.u)&&!names.has(p.n)&&now-p.t<25000&&act.length<spec.max)act.push(p)});   // fresh claims not yet connected keep their slot for 25 s
+ spec.players=act;return spec}
+async function hostTick(){if(HS.busy)return;const me=RG.me();let spec=null;
+ if(me){try{spec=specPve(me)||specPvp(me)}catch(e){console.warn('glb spec',e)}}
+ if(!spec){if(RG.mine){HS.busy=1;try{await RG.unpublish()}finally{HS.busy=0;HS.key='';if(HS.un){HS.un();HS.un=null}}}return}
+ if(!await RG.ready())return;
+ if(!HS.un&&RG.F){const me2=me.uid;HS.un=RG.F.onSnapshot(RG.F.doc(RG.db,'lobbies',me2),s=>{HS.doc=s.exists()?s.data():null;if(!s.exists()&&RG.mine&&Date.now()-HS.last>3000)HS.key=''},()=>{})}
+ spec=merge(spec,HS.doc,me);const key=JSON.stringify([spec.name,spec.mode,spec.map,spec.status,spec.code,spec.diff,spec.round,spec.players.map(p=>[p.u,p.n,p.r,p.tm])]);
+ if(key===HS.key&&Date.now()-HS.last<HB)return;HS.busy=1;
+ try{await RG.publish(spec);HS.key=key;HS.last=Date.now();if(!HS.announced){HS.announced=1;say('Your lobby is now listed in GLOBAL LOBBIES')}}catch(e){const m=String(e&&e.code||e&&e.message||'');if(/permission/.test(m)&&!HS.warned){HS.warned=1;say('Global lobby listing is not enabled on the server yet (rules not deployed)')}console.warn('glb publish',e)}finally{HS.busy=0}}
+setInterval(()=>{hostTick().catch(()=>{})},1500);
+addEventListener('pagehide',()=>{try{if(RG.mine&&RG.db)RG.F.deleteDoc(RG.F.doc(RG.db,'lobbies',RG.mine.uid))}catch(e){}});
+// the registry needs the joiner's public UID so the host can match peers to claims
+try{const _c=cliState;cliState=function(){const s=_c(),m=RG.me();if(m)s.u=m.uid;return s}}catch(e){}
+
+// ---------------------------------------------------------------- joiner: after a claim, run the existing join flow; roll the claim back on failure
+const waitFor=(fn,ms,step=300)=>new Promise(res=>{const t0=Date.now(),iv=setInterval(()=>{let v=false;try{v=fn()}catch(e){}if(v||Date.now()-t0>ms){clearInterval(iv);res(!!v)}},step)});
+async function enterLobby(d){const id=d.id||d.hostUid;RG.myJoin={uid:id,cat:d.cat,t:Date.now()};
+ try{
+  if(d.cat==='pve'){close();try{panel('coop')}catch(e){}$('cpj').value=d.code;cpJoin();const ok=await waitFor(()=>typeof NET!=='undefined'&&NET&&!COOP.host,16000);if(!ok){throw new Error('Could not connect to the host')}return true}
+  // PVP: open the PVP hub, wait for the server socket, then join the room by its code (the PVP server stays authoritative for the room)
+  close();const b=$('nx83');if(!b)throw new Error('PVP is not available here');b.click();
+  const ok=await waitFor(()=>window.PVP&&PVP.net&&PVP.net.ok&&PVP.net.ws&&PVP.net.ws.readyState===1,12000);if(!ok)throw new Error('PVP server is offline');
+  PVP.net.ws.send(JSON.stringify({t:'jn',code:d.code}));const j=await waitFor(()=>PVP.room&&PVP.room.code===d.code,9000);if(!j)throw new Error('The PVP room did not accept you');return true
+ }catch(e){say(String(e.message||e));await RG.leave(id);RG.myJoin=null;return false}}
+// leaving the room again (co-op / PVP) releases the claimed slot
+setInterval(()=>{const j=RG.myJoin;if(!j||Date.now()-j.t<20000)return;const inCoop=typeof NET!=='undefined'&&NET&&!COOP.host,inPvp=window.PVP&&PVP.room&&PVP.room.code;if((j.cat==='pve'&&!inCoop)||(j.cat==='pvp'&&!inPvp)){RG.myJoin=null;RG.leave(j.uid)}},2500);
+
+// ---------------------------------------------------------------- UI
+const css=document.createElement('style');css.id='glb95css';css.textContent=`
+#glb95{position:fixed;inset:0;z-index:2147480000;display:none;color:#f1ecff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:var(--u85fs,13px);
+ padding:calc(env(safe-area-inset-top,0px) + clamp(6px,1.6vh,18px)) calc(env(safe-area-inset-right,0px) + clamp(6px,1.6vw,22px)) calc(env(safe-area-inset-bottom,0px) + clamp(6px,1.6vh,18px)) calc(env(safe-area-inset-left,0px) + clamp(6px,1.6vw,22px));align-items:center;justify-content:center}
+#glb95.on{display:flex}#glb95 *{box-sizing:border-box}#glb95 button{font-family:inherit}
+#glb95 .g-bk{position:absolute;inset:0;background:radial-gradient(120% 100% at 50% 40%,rgba(30,14,70,.78),rgba(6,4,16,.94));-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+#glb95 .g-pn{position:relative;width:100%;max-width:1240px;height:100%;max-height:780px;display:flex;flex-direction:column;border-radius:14px;overflow:hidden;background:linear-gradient(180deg,rgba(38,22,80,.98),rgba(22,13,51,.98) 46%,rgba(14,9,34,.99));
+ border:2px solid #6b45d8;box-shadow:0 0 0 1px rgba(10,4,30,.9),0 0 0 4px rgba(107,69,216,.18),0 18px 60px rgba(0,0,0,.7),inset 0 1px 0 rgba(200,170,255,.18);animation:g95in .22s ease-out}
+@keyframes g95in{from{opacity:0;transform:scale(.985) translateY(6px)}to{opacity:1;transform:none}}
+#glb95 .g-pn::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,rgba(255,211,77,0),rgba(255,211,77,.7) 20%,#fff1ad 50%,rgba(255,211,77,.7) 80%,rgba(255,211,77,0));z-index:3;pointer-events:none}
+#glb95 .g-hd{flex:none;display:flex;align-items:center;gap:clamp(6px,1vw,14px);height:clamp(44px,9vh,62px);padding:0 clamp(6px,.8vw,10px) 0 0;background:linear-gradient(180deg,#1a0f3a,#120a2a);border-bottom:2px solid rgba(107,69,216,.75)}
+#glb95 .g-tt{flex:none;display:flex;align-items:center;gap:.6em;height:100%;padding:0 2.4em 0 1em;background:linear-gradient(180deg,#6a3fe0,#4a22b0 60%,#341784);clip-path:polygon(0 0,100% 0,calc(100% - 1.6em) 100%,0 100%)}
+#glb95 .g-tt svg{width:clamp(20px,4.2vh,30px);height:clamp(20px,4.2vh,30px);fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round}
+#glb95 .g-tt b{font-size:clamp(14px,calc(1.7vh + .8vw),26px);font-weight:900;letter-spacing:.06em;color:#fff;text-shadow:0 2px 0 #1b0b45;white-space:nowrap}
+#glb95 .g-ct{flex:1 1 auto;min-width:0;display:flex;gap:clamp(3px,.5vw,7px);overflow-x:auto;scrollbar-width:none}#glb95 .g-ct::-webkit-scrollbar{display:none}
+#glb95 .g-ct button,#glb95 .g-ch button{flex:none;height:clamp(30px,6.2vh,42px);padding:0 1.1em;border-radius:8px;border:1px solid rgba(154,116,255,.35);background:linear-gradient(180deg,rgba(60,36,120,.55),rgba(30,18,64,.65));color:#c9bdf0;font-size:.88em;font-weight:900;letter-spacing:.09em;cursor:pointer;white-space:nowrap;transition:background .2s,color .2s,transform .12s}
+#glb95 .g-ct button small,#glb95 .g-ch button small{margin-left:.45em;opacity:.65;font-weight:800}
+#glb95 .g-ct button.on,#glb95 .g-ch button.on{color:#2a1600;background:linear-gradient(180deg,#fff1ad,#ffd34d 45%,#e39a0e);border-color:#fff0b0;box-shadow:0 0 12px rgba(255,200,60,.35)}
+#glb95 .g-ct button:active,#glb95 .g-ch button:active{transform:scale(.96)}
+@media (hover:hover){#glb95 .g-ct button:not(.on):hover,#glb95 .g-ch button:not(.on):hover{color:#fff;border-color:rgba(255,211,77,.6)}}
+#glb95 .g-live{flex:none;display:flex;align-items:center;gap:.4em;font-weight:900;font-size:.72em;letter-spacing:.14em;color:#6ff0a8}#glb95 .g-live i{width:.7em;height:.7em;border-radius:50%;background:#6ff0a8;box-shadow:0 0 8px #6ff0a8;animation:g95p 1.6s ease-in-out infinite}
+#glb95 .g-live.off{color:#ff8a8f}#glb95 .g-live.off i{background:#ff8a8f;box-shadow:0 0 8px #ff8a8f;animation:none}
+@keyframes g95p{50%{opacity:.35}}
+#glb95 .g-fl{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:clamp(6px,1.2vh,10px) clamp(8px,1vw,14px)}
+#glb95 .g-ch{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;max-width:100%}#glb95 .g-ch::-webkit-scrollbar{display:none}
+#glb95 .g-ch button{height:clamp(26px,5.4vh,34px);padding:0 .9em;font-size:.8em}
+#glb95 .g-tl{display:flex;flex:1 1 320px;gap:6px;min-width:0}
+#glb95 input.g-q,#glb95 select.g-s{height:clamp(28px,5.6vh,36px);border-radius:8px;border:1px solid rgba(154,116,255,.4);background:rgba(8,4,24,.7);color:#f1ecff;padding:0 .8em;font:800 .9em/1 inherit;min-width:0}
+#glb95 input.g-q{flex:2 1 140px}#glb95 select.g-s{flex:1 1 90px;max-width:170px}#glb95 input.g-q::placeholder{color:#8f84b8}
+#glb95 .g-bd{position:relative;flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);padding:0 clamp(8px,1vw,14px)}
+#glb95 .g-bd.dt{grid-template-columns:minmax(0,1fr) minmax(300px,38%);gap:clamp(8px,1.1vw,16px)}
+#glb95 .g-gw{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#6b45d8 transparent;padding:4px 2px 8px}
+#glb95 .g-gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:clamp(8px,1.2vw,14px);align-content:start}
+#glb95 .g-cd{position:relative;display:flex;flex-direction:column;gap:6px;padding:0 0 10px;border-radius:11px;border:2px solid rgba(154,116,255,.45);background:radial-gradient(100% 75% at 50% 20%,rgba(120,70,255,.28),rgba(18,10,42,.92)),linear-gradient(180deg,#2a1858,#160c33);box-shadow:0 4px 10px rgba(0,0,0,.35);cursor:pointer;text-align:left;color:inherit;overflow:hidden;transition:transform .16s,border-color .2s,filter .2s}
+#glb95 .g-cd.sel{border-color:#ffd34d;box-shadow:0 0 0 1px #fff0b0,0 0 16px rgba(255,200,60,.4)}
+@media (hover:hover){#glb95 .g-cd:not(.sel):hover{transform:translateY(-2px);border-color:rgba(255,211,77,.7)}}
+#glb95 .g-cd.dim{filter:saturate(.7) brightness(.9)}
+#glb95 .g-th{position:relative;height:clamp(64px,11vh,92px);background:linear-gradient(135deg,#3a2a78,#150c33) center/cover no-repeat}
+#glb95 .g-th::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,5,26,0) 40%,rgba(10,5,26,.85))}
+#glb95 .g-th .g-b{position:absolute;z-index:1;top:7px}#glb95 .g-th .g-b.l{left:8px}#glb95 .g-th .g-b.r{right:8px}
+#glb95 .g-ho{position:absolute;z-index:1;left:8px;bottom:-14px;width:34px;height:34px;border-radius:50%;border:2px solid #ffd34d;background:#1a1038;overflow:hidden;display:grid;place-items:center;font-weight:900;font-size:15px;color:#ffd34d}
+#glb95 .g-ho svg{width:100%;height:100%;display:block}
+#glb95 .g-ci{padding:0 10px 0 48px;min-height:2.6em}#glb95 .g-ci b{display:block;font-size:1.02em;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:-1px}
+#glb95 .g-ci small{display:block;color:#b9addf;font-weight:700;font-size:.82em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#glb95 .g-mm{padding:0 10px;display:flex;flex-wrap:wrap;gap:4px}
+#glb95 .g-ch2{display:inline-flex;align-items:center;gap:.35em;height:1.9em;padding:0 .7em;border-radius:6px;background:rgba(8,4,24,.55);border:1px solid rgba(154,116,255,.25);font-weight:800;font-size:.78em;letter-spacing:.05em;color:#e2d4ff;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#glb95 .g-cp{padding:0 10px;display:flex;align-items:center;gap:8px}
+#glb95 .g-pip{display:flex;gap:3px;flex:1;min-width:0}#glb95 .g-pip i{flex:1;max-width:22px;height:8px;border-radius:3px;background:rgba(0,0,0,.45);box-shadow:inset 0 0 0 1px rgba(154,116,255,.3)}#glb95 .g-pip i.f{background:linear-gradient(90deg,#8a5cff,#ffd34d);box-shadow:none}
+#glb95 .g-cp b{font-variant-numeric:tabular-nums;font-size:.95em;white-space:nowrap}#glb95 .g-cp em{font-style:normal;color:#9b8fc4;font-size:.74em;font-weight:800;letter-spacing:.08em;white-space:nowrap}
+#glb95 .g-ca{padding:2px 10px 0;display:flex;gap:6px}#glb95 .g-ca .ub{flex:1 1 0;height:clamp(30px,5.8vh,38px);font-size:.82em}
+#glb95 .g-b{display:inline-flex;align-items:center;gap:.35em;height:1.75em;padding:0 .65em;border-radius:5px;font-size:.66em;font-weight:900;letter-spacing:.11em;white-space:nowrap;color:#fff;border:1px solid rgba(255,255,255,.3)}
+#glb95 .g-b.pve{background:linear-gradient(180deg,#2fbf7a,#136a42)}#glb95 .g-b.pvp{background:linear-gradient(180deg,#ff5468,#a3121f)}
+#glb95 .g-b.waiting{background:linear-gradient(180deg,#3ad86a,#178a3a)}#glb95 .g-b.starting{background:linear-gradient(180deg,#ffd34d,#d68a0a);color:#2a1600}#glb95 .g-b.ingame{background:linear-gradient(180deg,#5b8cff,#2748b8)}
+#glb95 .g-b.full{background:linear-gradient(180deg,#b866ff,#5f1dc0)}#glb95 .g-b.ended{background:linear-gradient(180deg,#6b6580,#3a3550)}#glb95 .g-b.dead{background:linear-gradient(180deg,#6b6580,#3a3550)}
+#glb95 .g-em{grid-column:1/-1;align-self:center;padding:34px 12px;text-align:center;color:#a89cc8;font-weight:800;letter-spacing:.06em;line-height:1.6}#glb95 .g-em b{display:block;color:#fff;font-size:1.2em;margin-bottom:4px}
+#glb95 .g-dt{position:relative;min-height:0;display:none;flex-direction:column;border-radius:12px;overflow:hidden;background:linear-gradient(180deg,#24154c,#150c31);border:2px solid rgba(154,116,255,.45);box-shadow:inset 0 0 30px rgba(120,70,255,.18)}
+#glb95 .g-bd.dt .g-dt{display:flex;animation:g95sl .24s cubic-bezier(.2,.9,.3,1)}
+@keyframes g95sl{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+#glb95 .g-dh{position:relative;flex:none;height:clamp(90px,17vh,150px);background:linear-gradient(135deg,#3a2a78,#150c33) center/cover no-repeat}
+#glb95 .g-dh::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,5,26,.1),rgba(10,5,26,.92))}
+#glb95 .g-dh>*{position:relative;z-index:1}
+#glb95 .g-dh .g-x{position:absolute;top:8px;right:8px;z-index:2}
+#glb95 .g-dh h3{position:absolute;left:12px;right:12px;bottom:8px;margin:0;z-index:1;font-size:clamp(16px,calc(1.6vh + .7vw),24px);font-weight:900;color:#fff;text-shadow:0 2px 0 #1b0b45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#glb95 .g-dh .g-bb{position:absolute;left:12px;top:8px;z-index:2;display:flex;gap:4px}
+#glb95 .g-db{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#6b45d8 transparent;padding:10px 12px;display:flex;flex-direction:column;gap:10px}
+#glb95 .g-kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#glb95 .g-kv div{padding:6px 9px;border-radius:7px;background:rgba(8,4,24,.55);border:1px solid rgba(154,116,255,.22);min-width:0}
+#glb95 .g-kv small{display:block;font-size:.66em;font-weight:900;letter-spacing:.14em;color:#9b8fc4}#glb95 .g-kv b{display:block;font-size:.92em;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#glb95 .g-cap{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;background:rgba(8,4,24,.55);border:1px solid rgba(255,211,77,.3)}
+#glb95 .g-cap .g-pip i{height:11px}#glb95 .g-cap b{font-size:1.15em;font-variant-numeric:tabular-nums}
+#glb95 h4{margin:0;font-size:.78em;font-weight:900;letter-spacing:.16em;color:#ffd34d}
+#glb95 .g-pl{display:flex;flex-direction:column;gap:5px}
+#glb95 .g-pr{display:flex;align-items:center;gap:9px;padding:5px 8px;border-radius:8px;background:rgba(60,36,120,.35);border:1px solid rgba(154,116,255,.25);min-width:0}
+#glb95 .g-pr.me{border-color:rgba(255,211,77,.7)}
+#glb95 .g-av{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid rgba(154,116,255,.7);background:#1a1038;overflow:hidden;display:grid;place-items:center;font-weight:900;font-size:13px;color:#ffd34d}#glb95 .g-av svg{width:100%;height:100%;display:block}
+#glb95 .g-pr .nm{flex:1;min-width:0;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#glb95 .g-tg{flex:none;font-size:.62em;font-weight:900;letter-spacing:.12em;padding:2px 7px;border-radius:5px;background:rgba(154,116,255,.25);color:#e2d4ff}
+#glb95 .g-tg.h{background:linear-gradient(180deg,#fff1ad,#ffd34d);color:#2a1600}#glb95 .g-tg.r{background:rgba(111,240,168,.18);color:#6ff0a8}#glb95 .g-tg.w{background:rgba(255,255,255,.08);color:#b9addf}
+#glb95 .g-tg.t0{background:rgba(255,84,104,.25);color:#ffb7c0}#glb95 .g-tg.t1{background:rgba(91,140,255,.25);color:#c0d4ff}
+#glb95 .g-pr.op{opacity:.45;border-style:dashed;justify-content:center;color:#9b8fc4;font-weight:800;font-size:.85em}
+#glb95 .g-tm{display:grid;grid-template-columns:1fr 1fr;gap:8px}#glb95 .g-tm>div{display:flex;flex-direction:column;gap:5px}
+#glb95 .g-df{flex:none;display:flex;gap:6px;padding:8px 12px 10px;border-top:1px solid rgba(154,116,255,.25);background:rgba(10,5,26,.5)}#glb95 .g-df .ub{flex:1 1 0}
+#glb95 .g-nt{color:#9b8fc4;font-size:.78em;font-weight:700;line-height:1.45}
+#glb95 .g-ft{flex:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:clamp(6px,1.2vh,10px) clamp(8px,1vw,14px) clamp(8px,1.4vh,14px)}
+#glb95 .g-ft .g-n{flex:1;min-width:120px;text-align:center;font-size:.8em;font-weight:800;letter-spacing:.12em;color:#9b8fc4}
+#glb95 .g-ft .ub{padding:0 1em}
+#glb95 .g-ov{position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;background:rgba(6,3,18,.82);padding:20px}
+#glb95 .g-ov.on{display:flex}#glb95 .g-ov>div{max-width:360px;text-align:center;padding:18px;border-radius:12px;background:linear-gradient(180deg,#2a1858,#160c33);border:2px solid #6b45d8}#glb95 .g-ov b{display:block;font-size:1.2em;margin-bottom:6px}#glb95 .g-ov p{margin:0 0 12px;color:#c9bdf0;line-height:1.5}
+#glb95 .g-hb{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;background:rgba(8,4,24,.55);border:1px solid rgba(154,116,255,.3)}#glb95 .g-hb label{display:flex;align-items:center;gap:8px;font-weight:800;cursor:pointer}
+@media (max-width:820px){#glb95 .g-tt b{display:none}#glb95 .g-tt{padding-right:2em}
+ #glb95 .g-bd.dt{grid-template-columns:minmax(0,1fr)}#glb95 .g-bd.dt .g-gw{display:none}#glb95 .g-bd.dt .g-dt{animation:g95up .24s cubic-bezier(.2,.9,.3,1)}
+ @keyframes g95up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+ #glb95 .g-gr{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}}
+@media (max-width:480px){#glb95 .g-gr{grid-template-columns:minmax(0,1fr)}#glb95 .g-live span{display:none}}
+@media (max-height:500px){#glb95 .g-th{height:56px}#glb95 .g-dh{height:70px}#glb95 .g-ft .g-n{display:none}}
+@media (prefers-reduced-motion:reduce){#glb95 *{animation:none!important;transition:none!important}}
+.g95pub{display:flex;align-items:center;gap:8px;margin:8px 0 0;padding:8px 10px;border-radius:9px;background:rgba(40,22,90,.6);border:1px solid rgba(154,116,255,.45);color:#f1ecff;font:800 12px system-ui,sans-serif}
+.g95pub label{display:flex;align-items:center;gap:8px;cursor:pointer;flex:1}.g95pub input[type=checkbox]{width:18px;height:18px;accent-color:#ffd34d}.g95pub input[type=text]{flex:1;min-width:0;background:#0d0a1c;color:#ffe7a6;border:1px solid rgba(232,196,106,.5);border-radius:6px;padding:6px;font:700 12px system-ui,sans-serif}
+.g95pub small{display:block;color:#a89cc8;font-weight:600;margin-top:2px}
+#nx83g{pointer-events:auto}
+`;document.head.appendChild(css);
+
+const IC={globe:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c3 3 3 16 0 19M12 2.5c-3 3-3 16 0 19"/></svg>',x:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',back:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',users:'<svg viewBox="0 0 24 24" style="fill:currentColor"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M2.5 19.5c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6zM15 14c3.2 0 6.5 1.8 6.5 5.5H17c0-2-.8-3.8-2-5.5z"/></svg>',
+ map:'<svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/></svg>',refresh:'<svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round"><path d="M20 5v5h-5M4 19v-5h5"/><path d="M5.6 9A8 8 0 0 1 19 7.5M18.4 15A8 8 0 0 1 5 16.5"/></svg>',
+ join:'<svg viewBox="0 0 24 24"><path d="M4 12h12M11 6l6 6-6 6"/></svg>',eye:'<svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:2.4"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>'};
+const U={cat:'all',st:'all',q:'',mode:'',map:'',sort:'new',list:[],sel:null,net:'wait',un:null,tick:0,busy:0,dtOpen:false};
+const root=document.createElement('div');root.id='glb95';root.setAttribute('aria-hidden','true');
+root.innerHTML=`<div class="g-bk"></div><section class="g-pn" role="dialog" aria-label="Global Lobbies">
+<header class="g-hd"><div class="g-tt">${IC.globe}<b>GLOBAL LOBBIES</b></div><nav class="g-ct" id="g95ct"></nav><span class="g-live" id="g95lv"><i></i><span>LIVE</span></span><button class="ub ub-close" data-g="close" aria-label="Close"><svg viewBox="0 0 24 24" style="fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+<div class="g-fl"><div class="g-ch" id="g95ch"></div><div class="g-tl"><input class="g-q" id="g95q" type="search" maxlength="24" placeholder="Search lobby or host…" autocomplete="off"><select class="g-s" id="g95md" aria-label="Game mode"></select><select class="g-s" id="g95mp" aria-label="Map"></select><select class="g-s" id="g95so" aria-label="Sort"><option value="new">Newest</option><option value="slots">Open slots</option><option value="players">Most players</option></select></div></div>
+<div class="g-bd" id="g95bd"><div class="g-gw"><div class="g-gr" id="g95gr"></div></div><aside class="g-dt" id="g95dt" aria-live="polite"></aside></div>
+<footer class="g-ft"><button class="ub ub-back" data-g="close">${IC.back}<span>BACK</span></button><span class="g-n" id="g95n"></span><button class="ub ub-up" data-g="hpve">${IC.users}<span>HOST PVE</span></button><button class="ub ub-gold" data-g="hpvp">${IC.users}<span>HOST PVP</span></button></footer>
+<div class="g-ov" id="g95ov"><div><b></b><p></p><button class="ub ub-gold" data-g="retry">RETRY</button></div></div></section>`;
+document.body.appendChild(root);
+const R={ct:$('g95ct'),ch:$('g95ch'),q:$('g95q'),md:$('g95md'),mp:$('g95mp'),so:$('g95so'),bd:$('g95bd'),gr:$('g95gr'),dt:$('g95dt'),n:$('g95n'),lv:$('g95lv'),ov:$('g95ov')};
+root.addEventListener('pointerdown',e=>e.stopPropagation());
+const STN={waiting:'WAITING',starting:'STARTING',ingame:'IN GAME',full:'FULL',ended:'ENDED',dead:'CLOSED'};
+const STF=[['all','ALL'],['waiting','WAITING'],['starting','STARTING'],['ingame','IN GAME'],['full','FULL']];
+const catB=c=>`<span class="g-b ${c}">${c==='pve'?'PVE':'PVP'}</span>`,stB=v=>`<span class="g-b ${v.key}">${STN[v.key]||v.key}</span>`;
+function av(p,hostCard){const a=p.av||p.hostAv||'';const m=/^b:(\d{1,3})$/.exec(a);let inner;try{inner=m&&typeof avSVG==='function'?avSVG(+m[1]):''}catch(e){inner=''}
+ if(!inner)inner=esc((p.n||p.hostName||'?').slice(0,1).toUpperCase());return inner}
+function thumb(d){let u='';try{if(d.cat==='pve'&&d.mapIdx>=0&&window.V82&&V82.thumbs)u=V82.thumbs[d.mapIdx]||'';else if(d.cat==='pvp'&&window.PVP&&PVP.thumb)u=PVP.thumb}catch(e){}
+ return u&&/^(data:image|blob:|https?:)/.test(u)?`background-image:url("${u}")`:(d.cat==='pvp'?'background-image:linear-gradient(135deg,#6a1a30,#150c33)':'')}
+function rel(ct){const s=Math.max(0,Math.round((RG.now()-(+ct||RG.now()))/1000));return s<60?s+'s':s<3600?Math.floor(s/60)+'m':Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m'}
+function decorate(){return U.list.map(d=>Object.assign({},d,{v:RG.derive(d)})).filter(d=>!d.v.dead)}
+function pips(v){let h='';for(let i=0;i<v.max;i++)h+=`<i class="${i<v.pl?'f':''}"></i>`;return h}
+function filtered(L){const q=U.q.trim().toLowerCase();let out=L.filter(d=>(U.cat==='all'||d.cat===U.cat)&&(U.st==='all'||d.v.key===U.st)&&(!U.mode||d.mode===U.mode)&&(!U.map||(d.cat+':'+d.map)===U.map)&&(!q||String(d.name).toLowerCase().includes(q)||String(d.hostName).toLowerCase().includes(q)));
+ const f={new:(a,b)=>(+b.ct||0)-(+a.ct||0),slots:(a,b)=>b.v.free-a.v.free||(+b.ct||0)-(+a.ct||0),players:(a,b)=>b.v.pl-a.v.pl||(+b.ct||0)-(+a.ct||0)}[U.sort]||0;return out.sort(f)}
+function actions(d,big){const me=RG.me(),mine=me&&d.hostUid===me.uid,inside=me&&(d.uids||[]).includes(me.uid);
+ if(mine)return`<button class="ub ub-ok" disabled>YOUR LOBBY</button>`;if(inside)return`<button class="ub ub-ok" disabled>YOU ARE IN</button>`;
+ const k=d.v.key;if(k==='waiting')return`<button class="ub ub-gold" data-g="join" data-id="${esc(d.id)}">${IC.join}<span>JOIN LOBBY</span></button>`;
+ if(k==='full')return`<button class="ub ub-lk" disabled>LOBBY FULL</button>`;if(k==='starting')return`<button class="ub ub-lk" disabled>STARTING…</button>`;if(k==='ingame')return`<button class="ub ub-lk" disabled>IN PROGRESS</button>`;return`<button class="ub ub-lk" disabled>MATCH ENDED</button>`}
+function cardH(d){const v=d.v,sel=U.sel===d.id;
+ return`<article class="g-cd${sel?' sel':''}${v.key==='ingame'||v.key==='ended'?' dim':''}" data-id="${esc(d.id)}" tabindex="0" role="button" aria-label="${esc(d.name)} · ${STN[v.key]}">
+ <div class="g-th" style="${thumb(d)}"><span class="g-b l ${d.cat}">${d.cat.toUpperCase()}</span><span class="g-b r ${v.key}">${STN[v.key]}</span><span class="g-ho">${av(d)}</span></div>
+ <div class="g-ci"><b>${esc(d.name)}</b><small>Host · ${esc(d.hostName)}</small></div>
+ <div class="g-mm"><span class="g-ch2">${esc(d.modeName||d.mode)}</span><span class="g-ch2">${IC.map.replace('<svg','<svg width="12" height="12"')} ${esc(d.mapName||d.map)}</span></div>
+ <div class="g-cp"><div class="g-pip">${pips(v)}</div><b>${v.pl}/${v.max}</b><em>${v.free?v.free+' OPEN':'FULL'}</em></div>
+ <div class="g-ca">${actions(d)}<button class="ub ub-back" data-g="view" data-id="${esc(d.id)}">${IC.eye}<span>DETAILS</span></button></div></article>`}
+function counts(L){const c={all:L.length,pve:0,pvp:0};L.forEach(d=>c[d.cat]++);return c}
+function head(L){const c=counts(L);R.ct.innerHTML=[['all','ALL LOBBIES'],['pve','PVE'],['pvp','PVP']].map(([k,n])=>`<button class="${U.cat===k?'on':''}" data-cat="${k}">${n}<small>${c[k]}</small></button>`).join('');
+ const base=L.filter(d=>U.cat==='all'||d.cat===U.cat),sc={all:base.length};base.forEach(d=>sc[d.v.key]=(sc[d.v.key]||0)+1);
+ R.ch.innerHTML=STF.map(([k,n])=>`<button class="${U.st===k?'on':''}" data-st="${k}">${n}<small>${sc[k]||0}</small></button>`).join('');
+ const modes=new Map(),maps=new Map();base.forEach(d=>{modes.set(d.mode,d.modeName||d.mode);maps.set(d.cat+':'+d.map,d.mapName||d.map)});
+ const fill=(el,m,all,cur)=>{const h='<option value="">'+all+'</option>'+[...m].map(([k,n])=>`<option value="${esc(k)}"${k===cur?' selected':''}>${esc(n)}</option>`).join('');if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h}el.value=m.has(cur)?cur:''};
+ fill(R.md,modes,'All modes',U.mode);fill(R.mp,maps,'All maps',U.map);if(!modes.has(U.mode))U.mode='';if(!maps.has(U.map))U.map=''}
+function render(){const L=decorate();head(L);const F=filtered(L);const keep=R.gr.parentNode.scrollTop;
+ if(U.net==='wait'&&!U.list.length)R.gr.innerHTML='<div class="g-em"><b>CONNECTING…</b>Looking for public lobbies</div>';
+ else R.gr.innerHTML=F.length?F.map(cardH).join(''):`<div class="g-em"><b>${L.length?'NO LOBBIES MATCH':'NO PUBLIC LOBBIES YET'}</b>${L.length?'Try another filter or search.':'Be the first — host a PVE or PVP lobby and it appears here for every player.'}</div>`;
+ R.gr.parentNode.scrollTop=keep;R.n.textContent=F.length+' LOBB'+(F.length===1?'Y':'IES')+' · '+L.reduce((a,d)=>a+d.v.pl,0)+' PLAYERS ONLINE';
+ R.lv.classList.toggle('off',U.net==='error');R.lv.lastChild.textContent=U.net==='error'?'OFFLINE':'LIVE';detail(L)}
+function detail(L){const d=U.sel&&L.find(x=>x.id===U.sel);R.bd.classList.toggle('dt',!!U.sel);
+ if(!U.sel){R.dt.innerHTML='';return}
+ if(!d){const gone=U.selSnap;R.dt.innerHTML=`<div class="g-dh"><button class="ub ub-close g-x" data-g="undetail" aria-label="Close details"><svg viewBox="0 0 24 24" style="fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>${esc(gone?gone.name:'Lobby')}</h3></div><div class="g-db"><div class="g-em"><b>LOBBY CLOSED</b>The host closed this lobby or the match has ended.</div></div><div class="g-df"><button class="ub ub-back" data-g="undetail">${IC.back}<span>BACK TO LIST</span></button></div>`;return}
+ U.selSnap=d;const v=d.v,me=RG.me(),pl=d.players||[],host=pl.find(p=>p.h)||{n:d.hostName,av:d.hostAv};
+ const row=p=>`<div class="g-pr${me&&p.u===me.uid?' me':''}"><span class="g-av">${av(p)}</span><span class="nm">${esc(p.n)}</span>${p.h?'<span class="g-tg h">HOST</span>':''}${d.teams&&p.tm!=null?`<span class="g-tg t${p.tm}">${p.tm===0?'RED':'BLUE'}</span>`:''}${p.r!=null?`<span class="g-tg ${p.r?'r':'w'}">${p.r?'READY':'NOT READY'}</span>`:''}</div>`;
+ const open=n=>Array.from({length:Math.max(0,n)},()=>'<div class="g-pr op">open slot</div>').join('');
+ let roster;if(d.teams&&d.mode!=='duel'){const per=Math.ceil(v.max/2),t=k=>pl.filter(p=>p.tm===k);roster=`<div class="g-tm"><div><h4 style="color:#ffb7c0">TEAM RED · ${t(0).length}/${per}</h4>${t(0).map(row).join('')}${open(per-t(0).length)}</div><div><h4 style="color:#c0d4ff">TEAM BLUE · ${t(1).length}/${per}</h4>${t(1).map(row).join('')}${open(per-t(1).length)}</div></div>`}
+ else roster=`<div class="g-pl">${pl.map(row).join('')}${open(v.max-pl.length)}</div>`;
+ const kv=[['CATEGORY',d.cat==='pve'?'PVE · CO-OP':'PVP · COMPETITIVE'],['MODE',d.modeName||d.mode],['MAP',d.mapName||d.map],['STATUS',v.key==='ingame'?'IN GAME'+(d.round>0?' · WAVE '+d.round:''):STN[v.key]],['HOST',d.hostName],['OPEN FOR',rel(d.ct)],['VISIBILITY','PUBLIC']];if(d.diff)kv.splice(3,0,['DIFFICULTY',d.diff]);
+ R.dt.innerHTML=`<div class="g-dh" style="${thumb(d)}"><div class="g-bb">${catB(d.cat)}${stB(v)}</div><button class="ub ub-close g-x" data-g="undetail" aria-label="Close details"><svg viewBox="0 0 24 24" style="fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>${esc(d.name)}</h3></div>
+ <div class="g-db"><div class="g-cap"><div class="g-pip" style="flex:1">${pips(v)}</div><b>${v.pl}/${v.max}</b><em style="font-style:normal;color:#9b8fc4;font-size:.78em;font-weight:800;letter-spacing:.08em">${v.free} OPEN</em></div>
+ <div class="g-kv">${kv.map(([a,b])=>`<div><small>${a}</small><b title="${esc(b)}">${esc(b)}</b></div>`).join('')}</div>
+ <h4>PLAYERS (${v.pl}/${v.max})</h4>${roster}
+ <div class="g-nt">${v.key==='ingame'?'This match is in progress. Spectating is not available in MINI BLOXY, and viewing details never joins you.':v.key==='starting'?'The match is starting — joining is closed. Details only.':v.key==='full'?'This lobby is full.':v.key==='ended'?'This match has ended.':'Viewing details does not join the lobby.'}</div></div>
+ <div class="g-df">${actions(d,1)}<button class="ub ub-back" data-g="undetail">${IC.back}<span>BACK</span></button></div>`}
+function showNet(kind,txt){R.ov.classList.toggle('on',!!kind);if(kind){R.ov.querySelector('b').textContent=kind;R.ov.querySelector('p').textContent=txt||''}}
+function start(){stop();U.net='wait';U.un=RG.sub((L,st,e)=>{if(L){U.net='ok';U.list=L;showNet(0);if(RG.me())RG.sweep(L)}else{U.net='error';showNet('CANNOT REACH LOBBY SERVICE','Check your connection and try again. Public lobbies need the online service.')}render()});
+ U.tick=setInterval(()=>{if(root.classList.contains('on'))render()},3000)}
+function stop(){if(U.un){U.un();U.un=null}clearInterval(U.tick)}
+function open(opt){if(window.G&&G.on&&!G.pz)return;root.classList.add('on');root.setAttribute('aria-hidden','false');U.sel=null;U.cat=(opt&&opt.cat)||'all';start();render()}
+function close(){root.classList.remove('on');root.setAttribute('aria-hidden','true');stop();U.sel=null;U.selSnap=null}
+async function doJoin(id){const d=decorate().find(x=>x.id===id);if(!d||U.busy)return;
+ if(!RG.me()){say(ERR.login);try{lgOpen('login')}catch(e){}return}
+ if((typeof NET!=='undefined'&&NET)||(window.PVP&&PVP.room)){say('Leave your current room first');return}
+ U.busy=1;say('Joining '+d.name+'…');
+ try{const r=await RG.join(d.id);if(r.err){say(errTxt(r));return}const ok=await enterLobby(Object.assign({id:d.id},r.d||d));if(ok)say('Joined '+d.name)}
+ finally{U.busy=0;if(root.classList.contains('on'))render()}}
+root.addEventListener('click',e=>{e.stopPropagation();const t=e.target,g=t.closest('[data-g]');
+ if(g){const a=g.dataset.g;if(a==='close')return close();if(a==='retry'){showNet(0);return start()}if(a==='undetail'){U.sel=null;return render()}
+  if(a==='join'){return doJoin(g.dataset.id)}if(a==='view'){U.sel=g.dataset.id;return render()}
+  if(a==='hpve'){close();try{panel('coop')}catch(x){}setTimeout(()=>{const c=$('g95pubpve');if(c)c.scrollIntoView({block:'center'})},200);return}
+  if(a==='hpvp'){close();const b=$('nx83');if(b)b.click();return}return}
+ const c=t.closest('[data-cat]');if(c){U.cat=c.dataset.cat;U.sel=null;return render()}
+ const s=t.closest('[data-st]');if(s){U.st=s.dataset.st;return render()}
+ const k=t.closest('.g-cd[data-id]');if(k){U.sel=k.dataset.id;render()}});
+root.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();if(U.sel){U.sel=null;render()}else close()}else if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('g-cd')){e.preventDefault();U.sel=e.target.dataset.id;render()}},true);
+R.q.addEventListener('input',()=>{U.q=R.q.value;render()});R.md.addEventListener('change',()=>{U.mode=R.md.value;render()});R.mp.addEventListener('change',()=>{U.map=R.mp.value;render()});R.so.addEventListener('change',()=>{U.sort=R.so.value;render()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&root.classList.contains('on'))stop();else if(root.classList.contains('on')&&!U.un)start()});
+
+// ---------------------------------------------------------------- entry points + host toggles
+function addBtn(){const r=document.querySelector('#nxtr .r1');if(!r||$('nx83g'))return!!r;r.insertAdjacentHTML('afterbegin','<button id="nx83g" class="nxg nxb" aria-label="Global lobbies"><span>🌐 LOBBIES</span><span class="tg">LIVE</span></button>');$('nx83g').onclick=()=>{try{AudioManager.ui('tap')}catch(e){}open()};return true}
+if(!addBtn()){const iv=setInterval(()=>{if(addBtn())clearInterval(iv)},700)}
+// co-op: "list this room publicly" (default OFF = existing private code-only behaviour)
+function mountPve(){const a=$('cpa');if(!a||$('g95pubpve'))return!!a;const d=document.createElement('div');d.className='g95pub';d.innerHTML=`<div style="flex:1;min-width:0"><label><input type="checkbox" id="g95pubpve"> PUBLIC LOBBY <small>List this room in GLOBAL LOBBIES so any player can find &amp; join it. Off = private (code only).</small></label><input type="text" id="g95namepve" maxlength="24" placeholder="Lobby name (optional)" style="width:100%;margin-top:6px;display:none"></div>`;
+ const c=$('cpc');a.insertBefore(d,c);const cb=$('g95pubpve'),nm=$('g95namepve');cb.checked=!!PUB.pve;nm.value=PUB.name||'';nm.style.display=cb.checked?'':'none';
+ cb.onchange=()=>{PUB.pve=cb.checked?1:0;nm.style.display=cb.checked?'':'none';savePub();if(cb.checked&&!RG.me()){say('Log in to list a public lobby (guests can only host private rooms)');cb.checked=false;PUB.pve=0;nm.style.display='none';savePub();try{lgOpen('login')}catch(e){}}};
+ nm.oninput=()=>{PUB.name=nm.value.replace(/[<>]/g,'').slice(0,24);savePub()};return true}
+mountPve();
+// PVP: same option next to CREATE PRIVATE (the hub re-renders its markup, so re-inject after every render)
+{const bd=$('pv83bd');if(bd){const inject=()=>{const mk=$('p83mk');if(!mk||$('g95pubpvp'))return;const row=mk.parentNode;const d=document.createElement('div');d.className='g95pub';d.style.cssText+=';flex:1 1 100%';d.innerHTML=`<label><input type="checkbox" id="g95pubpvp"> LIST ROOM IN GLOBAL LOBBIES <small>Your private room also appears in the public browser (code stays valid). Off = code only.</small></label>`;row.appendChild(d);const cb=$('g95pubpvp');cb.checked=!!PUB.pvp;
+  cb.onchange=()=>{if(cb.checked&&!RG.me()){say('Log in to list a public lobby');cb.checked=false;try{lgOpen('login')}catch(e){}return}PUB.pvp=cb.checked?1:0;savePub()}};
+ new MutationObserver(inject).observe(bd,{childList:true});inject()}}
+window.GLB95={RG,U,open,close,PUB,hostTick,decorate,render,_spec:{specPve,specPvp}};
+})();
+
+</script>
+<!--glb95:end-->
+<!--ui95art:begin-->
+<script id="ui95art">
+// ===== v95: unified cosmetic art — designed fallbacks (never initials / generic placeholders) =====
+// Every weapon and accessory preview goes through one renderer. Real photos / textures / SVG art are used when they exist (asset paths and item IDs untouched);
+// only when an item has NO art do we draw a designed, class-correct silhouette tinted with the item's own colours.
+(function(){'use strict';
+if(window.ART95)return;
+let uid=0;
+const hex=c=>{c=String(c||'#8a8a99');if(/^#[0-9a-f]{3}$/i.test(c))c='#'+c[1]+c[1]+c[2]+c[2]+c[3]+c[3];return/^#[0-9a-f]{6}$/i.test(c)?c:'#8a8a99'};
+const mix=(c,k)=>{c=hex(c);const n=parseInt(c.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const t=k<0?0:255,p=Math.abs(k);r=Math.round(r+(t-r)*p);g=Math.round(g+(t-g)*p);b=Math.round(b+(t-b)*p);return'#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)};
+const grad=(id,c)=>`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mix(c,.35)}"/><stop offset=".5" stop-color="${c}"/><stop offset="1" stop-color="${mix(c,-.45)}"/></linearGradient>`;
+const SK='stroke="#0b0716" stroke-opacity=".75" stroke-width="1.4" stroke-linejoin="round"';
+
+// ---------------------------------------------------------------- weapons: one silhouette per class (viewBox 120×48)
+const GUNS={
+ AR:b=>`<path d="M3 20h26l5-5h40v-4h6v4h12l3-3h18v8h-6v3H80l-6 4H60l-3 11H46l3-11H32l-6 4h-9l3-9H3z" fill="url(#${b.f})" ${SK}/><rect x="52" y="8" width="20" height="5" rx="1.5" fill="${mix(b.a,-.4)}" ${SK}/><path d="M36 21h30" stroke="#fff" stroke-opacity=".35" stroke-width="1"/><path d="M96 20h20" stroke="${b.b}" stroke-width="1.6"/>`,
+ SMG:b=>`<path d="M10 19h30l4-4h30l3-3h22v9H82l-6 3H66l-2 12H52l2-12H42l-8 7h-8l3-8H10z" fill="url(#${b.f})" ${SK}/><path d="M60 29l2 14H50l2-14z" fill="${mix(b.a,-.35)}" ${SK}/><path d="M40 20h28" stroke="#fff" stroke-opacity=".35" stroke-width="1"/><rect x="96" y="17" width="14" height="3" fill="${b.b}"/>`,
+ SR:b=>`<path d="M2 21h30l6-4h46l4-4h30v5h-26l-4 6H80l-4 3H56l-3 11h-9l2-11H36l-6 4h-9l3-8H2z" fill="url(#${b.f})" ${SK}/><rect x="40" y="8" width="26" height="6" rx="3" fill="${mix(b.a,-.5)}" ${SK}/><circle cx="43" cy="11" r="3" fill="${b.b}" fill-opacity=".8"/><circle cx="63" cy="11" r="3" fill="${b.b}" fill-opacity=".8"/><path d="M104 21h14" stroke="${b.b}" stroke-width="2"/><path d="M36 22h40" stroke="#fff" stroke-opacity=".3" stroke-width="1"/>`,
+ SG:b=>`<path d="M4 21h22l5-4h46l4-4h22v4h8v6h-8v3H82l-4 3H60l-3 4h-9l-2 6h-9l3-9H31l-5 5h-9l3-8H4z" fill="url(#${b.f})" ${SK}/><rect x="58" y="22" width="26" height="6" rx="2" fill="${mix(b.a,-.4)}" ${SK}/><path d="M92 18h22" stroke="${b.b}" stroke-width="1.6"/><path d="M34 22h24" stroke="#fff" stroke-opacity=".3" stroke-width="1"/>`,
+ PI:b=>`<path d="M28 16h58l6 3h14v8H92l-4 2H72l-4 14H54l3-14H42l-6 8h-8l4-9H24z" fill="url(#${b.f})" ${SK}/><path d="M44 19h36" stroke="#fff" stroke-opacity=".35" stroke-width="1"/><rect x="104" y="19" width="10" height="3" fill="${b.b}"/>`,
+ SP:b=>`<path d="M6 17h72l8-5h24v5h8v13h-8v5H88l-8-5H62l-3 12H46l3-12H32l-6 5h-9l3-9H6z" fill="url(#${b.f})" ${SK}/><rect x="20" y="10" width="36" height="7" rx="2" fill="${mix(b.a,-.4)}" ${SK}/><circle cx="108" cy="23" r="6" fill="${mix(b.a,-.55)}" ${SK}/><circle cx="108" cy="23" r="2.2" fill="${b.b}"/><path d="M30 22h50" stroke="#fff" stroke-opacity=".3" stroke-width="1"/>`};
+function gunArt(w,cls){const a=hex(w&&w.a||'#3a3a44'),b=hex(w&&w.b||'#f5c542'),f='ga'+(++uid),sh=(GUNS[cls]||GUNS.AR)({a,b,f});
+ return`<svg viewBox="0 0 120 48" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${String(w&&w.name||'Weapon').replace(/[<>&"]/g,'')}"><defs>${grad(f,mix(a,.12))}</defs><ellipse cx="60" cy="44" rx="46" ry="3.5" fill="#000" fill-opacity=".35"/>${sh}</svg>`}
+window.GUNART95=function(w){let c='AR';try{c=(window.UI85&&UI85.wcat&&UI85.wcat(W.indexOf(w)))||'AR'}catch(e){}return gunArt(w,c)};
+
+// ---------------------------------------------------------------- accessories: one glyph per slot (viewBox 64×64), tinted with the item colour
+const WING=(b,mirror)=>{const p='M32 36C28 30 22 20 8 12c-2 10 0 22 6 28-4 0-8-2-10-4 4 10 14 16 24 12z M24 40C18 36 14 30 14 24';return p};
+const GL={
+ back:b=>`<g ${SK}><path d="M31 38C25 26 15 14 3 10c-2 12 2 26 10 32-4 0-8-1-11-3 6 12 18 18 29 14z" fill="url(#${b.f})"/><path d="M33 38C39 26 49 14 61 10c2 12-2 26-10 32 4 0 8-1 11-3-6 12-18 18-29 14z" fill="url(#${b.f})"/></g><g fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="1.3" stroke-linecap="round"><path d="M29 38C22 30 14 22 8 18M29 41C22 36 15 32 9 31"/><path d="M35 38c7-8 15-16 21-20M35 41c7-5 14-9 20-10"/></g><circle cx="32" cy="40" r="3.4" fill="${b.c}" ${SK}/>`,
+ hat:b=>`<g ${SK}><path d="M10 42c0-14 9-24 22-24s22 10 22 24z" fill="url(#${b.f})"/><path d="M6 42h52v5c-12 3-40 3-52 0z" fill="${mix(b.c,-.3)}"/></g><path d="M18 36c3-9 8-13 14-14" stroke="#fff" stroke-opacity=".4" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="32" cy="18" r="3" fill="${mix(b.c,.5)}" ${SK}/>`,
+ face:b=>`<g ${SK}><path d="M8 22c8-6 40-6 48 0v10c0 10-8 18-24 18S8 42 8 32z" fill="url(#${b.f})"/></g><g fill="#0b0716"><path d="M15 29c4-3 10-3 13 0-1 5-11 6-13 0z"/><path d="M49 29c-4-3-10-3-13 0 1 5 11 6 13 0z"/></g><path d="M26 42h12" stroke="${mix(b.c,-.5)}" stroke-width="2.2" stroke-linecap="round"/><path d="M14 20c10-4 26-4 36 0" stroke="#fff" stroke-opacity=".35" stroke-width="1.6" fill="none"/>`,
+ gloves:b=>`<g ${SK}><path d="M18 56V34l-5-9c-1-3 3-5 5-2l4 6V12c0-3 5-3 5 0v16V9c0-3 5-3 5 0v19V11c0-3 5-3 5 0v18V16c0-3 5-3 5 0v26c0 8-3 14-6 14z" fill="url(#${b.f})"/><rect x="17" y="48" width="25" height="9" rx="2" fill="${mix(b.c,-.3)}"/></g><path d="M23 30V16M28 28V13M33 30V15" stroke="#fff" stroke-opacity=".28" stroke-width="1.2" stroke-linecap="round"/>`,
+ pants:b=>`<g ${SK}><path d="M14 8h36l3 50H36L32 28l-4 30H11z" fill="url(#${b.f})"/><rect x="14" y="8" width="36" height="7" rx="1.5" fill="${mix(b.c,-.3)}"/></g><path d="M32 15v13M22 24l-2 26M42 24l2 26" stroke="#fff" stroke-opacity=".3" stroke-width="1.3" fill="none" stroke-linecap="round"/>`,
+ shoes:b=>`<g ${SK}><path d="M10 18h18v14c3 2 8 3 16 4 8 1 12 4 12 10v4H8z" fill="url(#${b.f})"/><path d="M8 46h48v5c0 2-2 3-4 3H12c-2 0-4-1-4-3z" fill="${mix(b.c,-.4)}"/></g><path d="M12 24h14M12 29h14" stroke="#fff" stroke-opacity=".35" stroke-width="1.4"/>`,
+ weapon:b=>`<g ${SK}><rect x="6" y="20" width="52" height="24" rx="4" fill="url(#${b.f})"/></g><path d="M12 28h40M12 36h40" stroke="#fff" stroke-opacity=".3" stroke-width="1.4"/>`};
+window.ACCART95=function(slot,id,col){const c=hex(col&&col!=='#888'?col:'#9aa0a8'),g=GL[slot]||GL.hat,f='ac'+(++uid);
+ return`<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${String(id||slot).replace(/[<>&"]/g,'')}"><defs>${grad(f,c)}</defs><ellipse cx="32" cy="60" rx="18" ry="2.6" fill="#000" fill-opacity=".35"/>${g({f,c})}</svg>`};
+
+// itemIcon: keep every existing designed icon; replace ONLY the initials fallback (GL / EM / VO …) with a designed slot glyph
+{const base=window.itemIcon;if(typeof base==='function'){window.itemIcon=function(cat,id,col){let out=base.apply(this,arguments);
+  if(/<text x="32" y="40" font-size="22" text-anchor="middle"/.test(out))out=ACCART95(cat,id,col);return out}}}
+window.ART95={guns:GUNS,glyphs:GL,hex,mix};
+})();
+
+</script>
+<!--ui95art:end-->
 <script>window.__allBooted=1</script>
 <script>
 if("serviceWorker" in navigator && window.isSecureContext){

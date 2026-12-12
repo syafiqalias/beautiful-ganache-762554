@@ -1,0 +1,63 @@
+// ============================================================================
+// MINI BLOXY · Global Lobby Browser · Firestore rules for the NEW collections
+//   lobbies/{hostPublicUid}   one live PUBLIC lobby per host (doc id = host's public 6-digit game UID)
+//   lobby_ping/{publicUid}    tiny own-doc write used to measure server-clock offset
+//
+// ADD these two `match` blocks INSIDE your existing `match /databases/{database}/documents { ... }`.
+// They do not touch any existing collection. Do NOT replace your existing rules file with this one.
+// Private lobbies are never written to Firestore, so nothing private can ever be listed.
+// ============================================================================
+
+    function pubUid() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.uid;
+    }
+    function lobbyShape(d) {
+      return d.cat in ['pve', 'pvp']
+        && d.status in ['waiting', 'starting', 'ingame', 'ended']
+        && d.max is int && d.max >= 2 && d.max <= 10
+        && d.players is list && d.players.size() >= 1 && d.players.size() <= d.max
+        && d.uids is list && d.uids.size() <= d.max
+        && d.mode is string && d.mode.size() <= 24
+        && d.name is string && d.name.size() <= 32
+        && d.hb == request.time;
+    }
+
+    match /lobbies/{hostUid} {
+      allow read: if true;                                            // only public lobbies are stored
+
+      allow create: if request.auth != null
+        && hostUid == pubUid()
+        && request.resource.data.hostUid == hostUid
+        && request.resource.data.uids[0] == hostUid
+        && lobbyShape(request.resource.data);
+
+      allow update: if request.auth != null && (
+        // host: heartbeat / status / reconcile
+        (hostUid == pubUid() && request.resource.data.hostUid == hostUid && lobbyShape(request.resource.data))
+        ||
+        // any signed-in player: ATOMIC join of exactly one slot (capacity, status and duplicates enforced here)
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['players', 'uids'])
+          && resource.data.status == 'waiting'
+          && resource.data.hb > request.time - duration.value(60, 's')
+          && resource.data.uids.size() < resource.data.max
+          && !(pubUid() in resource.data.uids)
+          && request.resource.data.uids.size() == resource.data.uids.size() + 1
+          && request.resource.data.players.size() == resource.data.players.size() + 1
+          && request.resource.data.uids[request.resource.data.uids.size() - 1] == pubUid())
+        ||
+        // any signed-in player: leave (remove own entry only)
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['players', 'uids'])
+          && pubUid() in resource.data.uids
+          && request.resource.data.uids.size() == resource.data.uids.size() - 1
+          && !(pubUid() in request.resource.data.uids))
+      );
+
+      allow delete: if request.auth != null && (
+        hostUid == pubUid()
+        || resource.data.hb < request.time - duration.value(120, 's')   // abandoned: anyone may sweep it
+      );
+    }
+
+    match /lobby_ping/{pid} {
+      allow read, write: if request.auth != null && pid == pubUid();
+    }
