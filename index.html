@@ -14662,13 +14662,18 @@ RG.unpublish=async()=>{const m=RG.mine;RG.mine=null;if(!m||!RG.db)return;try{awa
 RG.join=async hostUid=>{const me=RG.me();if(!me)return{err:'login'};if(!await RG.ready())return{err:'offline'};const F=RG.F;
  try{const mine=await F.getDocs(F.query(F.collection(RG.db,'lobbies'),F.where('uids','array-contains',me.uid)));
   if(mine.docs.some(x=>x.id!==hostUid&&!RG.derive(x.data()).dead))return{err:'other'}}catch(e){}
- try{return await F.runTransaction(RG.db,async tx=>{const ref=F.doc(RG.db,'lobbies',hostUid),s=await tx.get(ref);if(!s.exists())throw{e:'gone'};const d=s.data(),v=RG.derive(d);
+ // Under simultaneous joins a stale transaction can be refused by the server rules (they compare against the CURRENT doc) — re-read and retry a few times
+ // so contenders end up with either a slot or an honest "full", while the rules keep capacity impossible to exceed.
+ let last=null;for(let at=0;at<5;at++){
+  try{return await F.runTransaction(RG.db,async tx=>{const ref=F.doc(RG.db,'lobbies',hostUid),s=await tx.get(ref);if(!s.exists())throw{e:'gone'};const d=s.data(),v=RG.derive(d);
    if(d.hostUid===me.uid)throw{e:'own'};if(v.dead)throw{e:'gone'};
    if((d.uids||[]).includes(me.uid))return{ok:1,d,again:1};
    if(d.status!=='waiting')throw{e:'status',st:d.status};if(v.full)throw{e:'full'};
    tx.update(ref,{players:[...d.players,{n:me.name,u:me.uid,t:Date.now(),av:me.av||undefined}].map(p=>JSON.parse(JSON.stringify(p))),uids:[...d.uids,me.uid]});
    return{ok:1,d}})}
- catch(e){if(e&&e.e)return{err:e.e,st:e.st};const c=(e&&e.code)||'';return{err:/permission/.test(c)?'denied':/unavailable|network/.test(c)?'offline':'fail',m:e&&e.message}}};
+  catch(e){if(e&&e.e)return{err:e.e,st:e.st};const c=(e&&e.code)||'';last=e;if(/permission|aborted/.test(c)&&at<4){await new Promise(r=>setTimeout(r,60+Math.random()*220));continue}
+   return{err:/permission/.test(c)?'denied':/unavailable|network/.test(c)?'offline':'fail',m:e&&e.message}}}
+ return{err:'fail',m:last&&last.message}};
 RG.leave=async hostUid=>{const me=RG.me();if(!me||!RG.db)return;const F=RG.F;try{await F.runTransaction(RG.db,async tx=>{const ref=F.doc(RG.db,'lobbies',hostUid),s=await tx.get(ref);if(!s.exists())return;const d=s.data();if(!(d.uids||[]).includes(me.uid)||d.hostUid===me.uid)return;
   tx.update(ref,{players:d.players.filter(p=>p.u!==me.uid),uids:d.uids.filter(u=>u!==me.uid)})})}catch(e){}};
 const ERR={login:'Log in to join lobbies (guests can browse only)',offline:'Could not reach the lobby service · check your connection',gone:'That lobby has just closed',full:'Lobby is full',own:'This is your own lobby',other:'You are already in another lobby · leave it first',denied:'The lobby service refused the request',fail:'Could not join the lobby'};
