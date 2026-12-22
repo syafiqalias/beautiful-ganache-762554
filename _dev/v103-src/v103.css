@@ -1,0 +1,8 @@
+/* ===== v103: graphics settings ===== */
+#g3set .row.gq .seg button,#g3adv .seg button{min-width:44px}
+#g3adv .seg{flex-wrap:wrap;justify-content:flex-end;row-gap:4px}
+#g3adv .row{align-items:center}
+#g3adv .row.g3c::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:#f6dc8c;margin-right:6px;box-shadow:0 0 6px #f6dc8c}
+#g3adv .v98h{display:flex;align-items:center;gap:8px}
+#g3adv .g3rs{margin-left:auto;font:800 10px system-ui,sans-serif;letter-spacing:1px;padding:6px 10px;min-height:32px;border-radius:8px;border:1px solid rgba(246,220,140,.4);background:rgba(246,220,140,.08);color:#f6dc8c;cursor:pointer}
+#g3note{font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.55);margin:4px 0 10px;line-height:1.4}

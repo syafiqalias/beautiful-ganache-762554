@@ -1,0 +1,7 @@
+{
+  "name": "mini-bloxy-v98-tests",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local Playwright test scripts for MINI BLOXY v98",
+  "dependencies": { "three": "0.128.0" }
+}

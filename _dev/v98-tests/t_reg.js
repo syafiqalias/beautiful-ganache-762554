@@ -1,0 +1,7 @@
+const {boot,intro}=require('./h');
+(async()=>{const b=await boot(process.argv[2]);await intro(b.page);await b.page.waitForTimeout(2000);const p=b.page;const out={maps:[],boss:[]};
+for(let i=0;i<10;i++){const r=await p.evaluate(async i=>{const W8=ms=>new Promise(z=>setTimeout(z,ms));try{buildMap(i);CFG.map=i;CFG.mode='s';$('go').click();for(let t=0;t<30&&!G.on;t++)await W8(500);await W8(800);const r={i,n:MAP.n,on:G.on,dead:G.dead,boxes:boxes.length,bots:bots.filter(o=>o.act).length};try{pauseG()}catch(e){}G.on=false;G.pz=0;await W8(600);return r}catch(e){return{i,err:String(e)}}},i);out.maps.push(r)}
+await p.evaluate(async()=>{buildMap(0);CFG.mode='s';$('go').click();for(let t=0;t<30&&!G.on;t++)await new Promise(z=>setTimeout(z,500));window.TSC=4});await p.waitForTimeout(3000);
+for(const id of [0,5,9]){const r=await p.evaluate(async id=>{const W8=ms=>new Promise(z=>setTimeout(z,ms));BOSS.force=id;startBoss();await W8(1000);try{BX.skip=1}catch(e){}const seen=new Set();for(let k=0;k<75;k++){P.inv=9;P.hp=100;try{BX.skip=1}catch(e){}if(BOSS.o&&BOSS.o.st==='atk')seen.add(BOSS.o.at);await W8(400)}
+  const r={id,n:BOSS.def&&BOSS.def.n,on:BOSS.on,atk:[...seen],bp:window.V98?V98.bossPhase.ph:null};try{endBoss(true,true)}catch(e){r.endErr=String(e)}return r},id);out.boss.push(r)}
+out.err=await p.evaluate(()=>window.V98?V98.err:null);console.log(JSON.stringify(out));console.log('errors',b.errors);console.log('logs',b.logs.filter(l=>!/GPU stall|ERR_FAILED|willReadFrequently|GL Driver/.test(l)).slice(0,15));await b.browser.close()})();

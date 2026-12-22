@@ -36,20 +36,27 @@
         (hostUid == pubUid() && request.resource.data.hostUid == hostUid && lobbyShape(request.resource.data))
         ||
         // any signed-in player: ATOMIC join of exactly one slot (capacity, status and duplicates enforced here)
+        // v97 (P12): append only. Every earlier uid and player entry must be unchanged, and the new
+        // player entry must belong to the caller.
         (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['players', 'uids'])
           && resource.data.status == 'waiting'
           && resource.data.hb > request.time - duration.value(60, 's')
           && resource.data.uids.size() < resource.data.max
           && !(pubUid() in resource.data.uids)
-          && request.resource.data.uids.size() == resource.data.uids.size() + 1
+          && request.resource.data.uids == resource.data.uids.concat([pubUid()])
           && request.resource.data.players.size() == resource.data.players.size() + 1
-          && request.resource.data.uids[request.resource.data.uids.size() - 1] == pubUid())
+          && request.resource.data.players[0:resource.data.players.size()] == resource.data.players
+          && request.resource.data.players[resource.data.players.size()].u == pubUid())
         ||
         // any signed-in player: leave (remove own entry only)
+        // v97 (P12): only the caller's uid may go, every other uid keeps its order, and the players
+        // list may only lose one entry, with all remaining entries unchanged.
         (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['players', 'uids'])
           && pubUid() in resource.data.uids
-          && request.resource.data.uids.size() == resource.data.uids.size() - 1
-          && !(pubUid() in request.resource.data.uids))
+          && pubUid() != resource.data.hostUid
+          && request.resource.data.uids == resource.data.uids.removeAll([pubUid()])
+          && request.resource.data.players.size() == resource.data.players.size() - 1
+          && resource.data.players.hasAll(request.resource.data.players))
       );
 
       allow delete: if request.auth != null && (
