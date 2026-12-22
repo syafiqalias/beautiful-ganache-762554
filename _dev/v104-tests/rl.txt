@@ -1,0 +1,5 @@
+const L=await P.evaluate(async()=>{for(let i=1;i<21;i++)OWN['gun:'+i]=1;const out=[],u=[];BOSS.on=0;const freeze=()=>bots.forEach(o=>{o.act=false;o.g.visible=false});if(!fpp)document.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyV'}));let cu=[];const oc=V104.cue;V104.cue=function(n){cu.push(n);return oc.apply(this,arguments)};
+for(let i=0;i<21;i++){freeze();P.x=0;P.z=8;P.pitch=0;setW(i);sim(1);G.ammo=1;cu=[];reload();sim(.05);const st=G.rl;let mid=null;sim(8,33,()=>{freeze();if(mid==null&&G.rl>0&&G.rl<st*.55){mid=1;return true}});if([0,3,11,12,18,6].includes(i))u.push(shot());sim(8,33,()=>{freeze();return !(G.rl>0)});sim(.2);const full=G.ammo===WP.mag;const c1=cu.join(' ');
+ // interruption by switching weapons must not refill
+ G.ammo=1;cu=[];reload();sim(.4);const j=(i+1)%21;setW(j);sim(.1);setW(i);sim(.2);const inter=G.ammo;out.push([i,WP.n||WP.name,+(+st).toFixed(2),full,c1,'afterSwitch='+inter])}
+V104.cue=oc;return{out,u,fpp}});save('rl',L.u);return L.out.map(x=>x.join(' | ')).join('\n')+'\nfpp '+L.fpp+JSON.stringify(await P.evaluate(()=>V104.err))+errs.slice(0,4)

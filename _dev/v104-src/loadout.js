@@ -1,0 +1,5 @@
+// PVP loadout: keeps every place that shows the loadout in step with the single saved value (the fix itself lives in the PVP network + picker code).
+F('sync',()=>{addEventListener('pvplo',()=>F('lo',()=>{const l0=$('p83l0'),l1=$('p83l1'),L=PVP.set.lo;if(l0&&l1){l0.value=String(L[0]);l1.value=String(L[1])}V89.loadout&&V89.loadout.refresh()}));
+ // buying a gun while the PVP hub or the picker is open unlocks it there straight away
+ let k='';setInterval(()=>{if(!(V89.loadout&&V89.loadout.isOpen())&&!($('pv83')&&$('pv83').classList.contains('on')))return;const n=W.map((w,i)=>PVPX.lOK(i)?1:0).join('');if(k&&n!==k){V89.loadout.refresh();const l=[$('p83l0'),$('p83l1')];l.forEach(e=>e&&[...e.options].forEach(o=>{const ok=PVPX.lOK(+o.value);o.disabled=!ok;if(ok)o.textContent=o.textContent.replace(' (locked)','')}))}k=n},700)});
+V104.audit=()=>({owned:W.map((w,i)=>i).filter(i=>ECON.gOwn(i)),eligible:W.map((w,i)=>i).filter(i=>PVPX.lOK(i)),saved:PVP.set.lo.slice(),stored:(JSON.parse(localStorage.getItem('mb83_set')||'{}')||{}).lo,online:PVPX.netLo(PVP.set.lo),pve:wi,pveSaved:CFG.wpn});

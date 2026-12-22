@@ -1,5 +1,41 @@
 # MINI BLOXY — CHANGELOG
 
+## v104 — OPERATION FRONTLINE: TOTAL WAR (Syafiq Studio)
+
+Based on v103. three.js stays on r128. No new runtime dependencies. Save data, weapon IDs, prices, currency and progression are unchanged.
+Results and known limits: `V104_TEST_REPORT.md`. Screenshots: `_dev/v104-evidence/`.
+
+### Added
+- **Operators:** one rigged human model (MakeHuman CC0 body, custom gear, two levels of detail) replaces the block body for the player, PVP
+  opponents, lobby and results screen. All 24 skins have their own colours, camouflage and kit (helmet, goggles, headset, vest, pack, pads).
+- **Animation:** idle, walk, run, crouch, jump, aim, fire recoil, weapon switch, hit, death (the weapon drops) and victory, blended procedurally.
+- **Weapons:** all 21 rebuilt with separate metal/polymer surfaces, moving parts, layered sounds and muzzle effects. IDs and ownership unchanged.
+- **Reloads:** a separate hand/magazine/bolt sequence with its own sound cues for each of the 21 weapons. Switching weapon cancels the refill.
+- **First-person view:** new arms with per-weapon hand placement.
+- **FRONTLINE:** new PVE map (index 10), and the PVP FRONTLINE map redrawn on its existing collision and spawns. Explosive drums, burning
+  props, smoke, artillery strikes with warnings, and jet fly-bys.
+- **Enemies:** Rapid Mutant and Armored Juggernaut, new Ghoul and Gorehorn models, warning markers, corpses.
+- **Boss GOLIATH:** entrance, three phases, slam, charge, sweep, artillery, rubble, horde and beam attacks, victory banner with rewards.
+- **Effects:** separate looks for grenade, rocket, barrel, air strike and slam explosions; hit, critical, headshot and kill feedback; gamepad
+  and phone vibration.
+- **Enemy path-finding:** ground enemies walk round buildings on every map.
+
+### Fixed
+- **PVP loadout:** owned guns 13–20 showed "SERVER UPDATE" and could not be picked, even against bots, and the server greeting overwrote the saved
+  choice with the default guns. Any owned gun can now be picked, locked guns stay locked, and the choice is kept.
+- The PVP hub's gun list treated only gun 0 as owned (ownership lookup was out of scope).
+- Red team spawned facing its own back wall on both PVP maps.
+- Contact shadows showed as pale rectangles in dark scenes with HDR on.
+- Pressing V on desktop raised a script error.
+
+### Changed
+- Service worker cache is `mini-bloxy-v104-operation-frontline`.
+- Far fewer draw calls than v103. FRONTLINE simplifies its geometry on LOW and on phones.
+
+### Build
+`python3 _dev/v104-src/build.py` applies checked inline edits and injects the v104 layer into `index.html`. Running it again gives a
+byte-identical file. Model packs in `assets/v104/` load on demand.
+
 ## v103 — EXTREME REALISM GRAPHICS OVERHAUL (Syafiq Studio)
 
 Local build only. Nothing was committed, pushed to GitHub or deployed to Netlify, itch.io or the Microsoft Store, and no live

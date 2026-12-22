@@ -1,0 +1,4 @@
+await P.evaluate(()=>{const q=window.requestAnimationFrame.bind(window),pn=performance.now.bind(performance);let off=0,hold=null;window.__sim=0;performance.now=()=>pn()+off;window.requestAnimationFrame=f=>window.__sim?0:q(t=>f(Math.max(t+off,performance.now()-1)));
+const gl=R.getContext(),N=['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced'];const O=N.map(n=>gl[n]);
+window.sim=(sec,step=33,until)=>{window.__sim=1;N.forEach(n=>gl[n]=()=>{});let n=0;try{const e=sec*1000;for(let t=0;t<e;t+=step){off+=step;loop(performance.now());if(window.V96&&V96.ticks)for(const f of V96.ticks)try{f(step/1000,performance.now())}catch(e){}if(PVP.on&&PVP.local&&PVP.local.run)PVP.local.tick();n++;if(until&&until())break}}finally{N.forEach((k,i)=>gl[k]=O[i]);window.__sim=0;}return n};
+window.shot=(s,c)=>{R.render(s||S,c||C);return R.domElement.toDataURL('image/jpeg',.9)}});

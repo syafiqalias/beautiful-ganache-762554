@@ -1,0 +1,1 @@
+await P.evaluate(()=>{PVP.setLo([16,18]);saveCfg&&saveCfg()});await P.reload({waitUntil:'domcontentloaded'});await P.waitForFunction(()=>window.__allBooted===1&&window.THREE,null,{timeout:100000});return JSON.stringify(await P.evaluate(()=>[PVP.set.lo,PVP.set.map,Object.keys(OWN).filter(k=>/^gun/.test(k)),wi]))

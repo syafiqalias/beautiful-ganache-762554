@@ -1,0 +1,4 @@
+const n=await P.evaluate(()=>{const o=[];const cam=(...v)=>{const c=new THREE.PerspectiveCamera(66,960/540,.1,400);c.position.set(v[0],v[1],v[2]);c.lookAt(v[3],v[4],v[5]);return c};sim(4);o.push(shot(S,cam(-9,1.7,-8,-3,2,-20)));
+ const b=V104.drums4()[0];P.x=b.x+9;P.z=b.z+5;const n0=bots.filter(q=>q.act).length;V104.blowDrum(b);sim(.25);o.push(shot(S,cam(b.x+6,2,b.z+6,b.x,1.5,b.z)));sim(.6);o.push(shot(S,cam(b.x+6,2,b.z+6,b.x,1.8,b.z)));
+ P.x=0;P.z=8;V104.barrage();sim(2.6);o.push(shot(S,cam(P.x+3,9,P.z+14,P.x,0,P.z)));sim(1);o.push(shot(S,cam(P.x+3,9,P.z+14,P.x,1,P.z)));V104.flyby();sim(2.2);const j=S.children.find(c=>c.isGroup&&c.position.y>36&&c.position.y<40);o.push(shot(S,cam(j?j.position.x+9:0,34,j?j.position.z+9:0,j?j.position.x:0,j?j.position.y:9,j?j.position.z:0)));return o});save('fa',n);
+return JSON.stringify(await P.evaluate(()=>({err:V104.err,em:V104.emitters.length,wave:SV.w,drums:V104.drums4().filter(b=>!b.on).length})))+errs.slice(0,4);

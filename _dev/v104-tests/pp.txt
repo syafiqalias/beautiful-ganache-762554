@@ -1,0 +1,4 @@
+await P.evaluate(async()=>{PVP.setLo([0,18]);PVP.set.fpv=1;PVP.set.map='frontline';PVP.startAI('tdm',0);await new Promise(r=>setTimeout(r,3500))});
+const n=await P.evaluate(()=>{const o=[],L=PVP.local,me=L.me;me.prot=99;const L2=L.list.filter(p=>p.bot);const c=new THREE.PerspectiveCamera(42,960/540,.05,400);const near=(q,d,h,fn)=>{const a=PVP.av.get(q.id);const p=a?a.g.position:q;const y=(a?a.yaw!=null?a.yaw:q.yaw:q.yaw)||0;c.position.set(p.x+Math.sin(y+.6)*-d,p.y+h,p.z+Math.cos(y+.6)*-d);c.lookAt(p.x,p.y+1.05,p.z);return shot(PVP.scn,c)};
+sim(3);o.push(shot(PVP.scn,PVP.cam));o.push(near(L2[0],3,1.6));sim(1.3);o.push(near(L2[1],3,1.4));o.push(near(L2[5],3,1.4));L._t.kill(L2[1],me,1,0);sim(.5);o.push(near(L2[1],3.4,1.6));sim(1.2);o.push(near(L2[1],3.4,1.6));return o});save('pp',n);
+return JSON.stringify(await P.evaluate(()=>({err:V104.err,av:[...PVP.av.values()].slice(0,1).map(a=>Object.keys(a))})))+errs.slice(0,4)

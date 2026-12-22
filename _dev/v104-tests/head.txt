@@ -1,0 +1,10 @@
+await P.evaluate(()=>{window.MI=10});
+await P.evaluate(()=>{document.getElementById('gs83')&&(document.getElementById('gs83').style.display='none');buildMap(window.MI||0);CFG.mode='s';document.getElementById('go').click();P.inv=0;
+window.camAt=(x,y,z,tx,ty,tz,f)=>{const c=window.TC||(window.TC=new THREE.PerspectiveCamera(40,960/540,.05,400));c.fov=f||40;c.updateProjectionMatrix();c.position.set(P.x+x,P.y+y,P.z+z);c.lookAt(P.x+tx,P.y+ty,P.z+tz);return [S,c]};
+window.god=setInterval(()=>{P.hp=100},100)});await sleep(1200);
+await P.evaluate(()=>{window.seq=(cam,times,fn)=>{const u=[];const s=cam();fn();let t=0;for(const T of times){while(t<T-1e-6){const d=Math.min(.03,T-t);V104.fxStep(d,s[0],s[1]);V98.ticks&&0;t+=d}R.render(s[0],s[1]);u.push(R.domElement.toDataURL('image/jpeg',.9))}return u}});
+const save=(n,us)=>us.forEach((u,i)=>fs.writeFileSync('/tmp/claude-0/s/708461238360/scratchpad/shots/'+n+i+'.jpg',Buffer.from(u.split(',')[1],'base64')));
+await P.evaluate(()=>{if(window.sim)return;const q=window.requestAnimationFrame.bind(window),pn=performance.now.bind(performance);let off=0,hold=null;window.__sim=0;performance.now=()=>pn()+off;window.requestAnimationFrame=f=>window.__sim?0:q(t=>f(Math.max(t+off,performance.now()-1)));
+const gl=R.getContext(),N=['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced'];const O=N.map(n=>gl[n]);
+window.sim=(sec,step=33,until)=>{window.__sim=1;N.forEach(n=>gl[n]=()=>{});let n=0;try{const e=sec*1000;for(let t=0;t<e;t+=step){off+=step;loop(performance.now());if(window.V96&&V96.ticks)for(const f of V96.ticks)try{f(step/1000,performance.now())}catch(e){}if(PVP.on&&PVP.local&&PVP.local.run)PVP.local.tick();n++;if(until&&until())break}}finally{N.forEach((k,i)=>gl[k]=O[i]);window.__sim=0;}return n};
+window.shot=(s,c)=>{R.render(s||S,c||C);return R.domElement.toDataURL('image/jpeg',.9)}});

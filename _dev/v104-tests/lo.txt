@@ -1,0 +1,10 @@
+return JSON.stringify(await P.evaluate(async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' · '+JSON.stringify(x):''));
+const stored=()=>JSON.parse(localStorage.getItem('mb83_set')||'{}').lo;const V=window.V104,V9=V89.loadout;const own=[0,2,3,6,9,13,16,18,19,20];for(const k in OWN)if(/^gun:/.test(k))delete OWN[k];own.forEach(i=>i&&(OWN['gun:'+i]=1));
+const click=id=>document.querySelector('#lo89gr [data-id="'+id+'"]').click(),slot=s=>document.querySelector('#lo89sl [data-s="'+s+'"]').click();const pve0=wi;
+PVP.setLo([0,9]);V9.open('hub');const el=[],lk=[];for(let i=0;i<21;i++){const c=document.querySelector('#lo89gr [data-id="'+i+'"]');(c.classList.contains('lk')?lk:el).push(i)}
+ok('every owned gun is selectable, others locked',JSON.stringify(el)===JSON.stringify(own),{el,lk});
+const bad=[];for(const i of own){slot(0);click(i);if(PVP.set.lo[0]!==i||stored()[0]!==i)bad.push([0,i,PVP.set.lo.slice()]);slot(1);const w=own[(own.indexOf(i)+3)%own.length];click(w);if(PVP.set.lo[1]!==w)bad.push([1,w,PVP.set.lo.slice()])}ok('all owned guns can be put in both slots',!bad.length,bad);
+slot(0);click(19);slot(1);click(20);const b4=PVP.set.lo.slice();click(5);ok('locked gun is refused',PVP.set.lo.join()===b4.join(),PVP.set.lo);
+slot(0);click(18);click(13);ok('picker stays on the chosen slot',PVP.set.lo[0]===13&&PVP.set.lo[1]===20,PVP.set.lo);
+slot(0);click(20);ok('picking the other slot\'s gun swaps',PVP.set.lo.join()==='20,13',PVP.set.lo);V9.close();ok('pve gun untouched',wi===pve0);
+return out}))+errs.slice(0,3).join();

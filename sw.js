@@ -1,5 +1,5 @@
 /* MINI BLOXY service worker — tukar VERSION setiap kali deploy versi baharu */
-const VERSION = "mini-bloxy-v103-extreme-realism"; // MINI BLOXY v103
+const VERSION = "mini-bloxy-v104-operation-frontline"; // MINI BLOXY v104
 
 const CORE = [
   "/",
