@@ -32,6 +32,11 @@ Results and known limits: `V104_TEST_REPORT.md`. Screenshots: `_dev/v104-evidenc
 - Service worker cache is `mini-bloxy-v104-operation-frontline`.
 - Far fewer draw calls than v103. FRONTLINE simplifies its geometry on LOW and on phones.
 
+### Opening the game as one file
+`index.html` needs the `assets/v104/` folder beside it. Opened alone (for example from Android Downloads) it showed the old block characters.
+`_dev/v104-src/build_single.py` now builds one HTML file with the models, three.js and lobby music inside. The missing-models message
+says what to do, and the startup error bar names the script that failed.
+
 ### Build
 `python3 _dev/v104-src/build.py` applies checked inline edits and injects the v104 layer into `index.html`. Running it again gives a
 byte-identical file. Model packs in `assets/v104/` load on demand.

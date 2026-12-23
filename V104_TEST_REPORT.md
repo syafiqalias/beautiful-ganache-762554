@@ -45,6 +45,11 @@ Player at the map start, one frame including shadow and depth passes:
 \* v103 was measured with its start-up settings (shadows on). Its other presets were not measured correctly, so they are left out.
 FRONTLINE MEDIUM–ULTRA figures are from before the last geometry trim, so they are slightly high.
 
+## Single HTML file
+The first v104 delivery was not tested as a lone file and failed that way on a real phone (old block models). Reproduced with `index.html`
+opened from disk alone. The single-file build, opened the same way in Pixel 5 emulation, loads all four model packs. A startup error
+seen on that phone (`getContext` of undefined, line 1) did not reproduce here and its cause is unconfirmed.
+
 ## Known limits and not tested
 - **Online PVP needs a server update.** The live server knows only DUSTFRONT and guns 0–12. Online, FRONTLINE falls back to DUSTFRONT, and an owned gun
   13–20 is swapped for the closest supported gun of the same class. The saved choice is not changed. Against bots everything works.

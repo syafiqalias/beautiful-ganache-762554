@@ -36,6 +36,7 @@ PVP.setLo=L=>{SET.lo=normLo(L);saveSet();send({t:'lo',lo:SET.lo});try{dispatchEv
     ("pvp map card art", "art:mp.id==='dustfront'&&window.PVP&&PVP.thumb?`background-image:url('${PVP.thumb}')`:", "art:mp.id==='dustfront'&&window.PVP&&PVP.thumb?`background-image:url('${PVP.thumb}')`:mp.id==='frontline'&&window.V82&&V82.thumbs&&V82.thumbs[10]?`background-image:url('${V82.thumbs[10]}')`:"),
     ("synthetic touch guard", "addEventListener('touchend',ev=>{if(!ev.touches.length&&f)", "addEventListener('touchend',ev=>{if(!(ev.touches&&ev.touches.length)&&f)"),
     ("spawn facing the field", "yaw:m.yaw,pitch:0});P.yaw=m.yaw;P.pitch=-.05;", "yaw:m.yaw,pitch:0});if(Math.sin(m.yaw)*m.p[0]+Math.cos(m.yaw)*m.p[2]<0)S8.yaw=m.yaw+Math.PI;P.yaw=S8.yaw;P.pitch=-.05;"),
+    ("boot error source", "window.__bootErr.push(m+' @'+(e.lineno||'?'));", "window.__bootErr.push(m+' @'+(e.lineno||'?')+' '+(String(e.filename||'').split(/[?#]/)[0].split('/').pop()||'outside script'));"),
 ]
 def apply(html):
     for name, old, new in EDITS:

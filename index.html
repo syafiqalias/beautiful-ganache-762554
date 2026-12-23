@@ -288,7 +288,7 @@ body.menu #kf,body.menu #ann{display:none!important}
 <script>
 window.__i7=performance.now();window.__bootErr=[];
 // show any startup error instead of failing silently (small dismissible bar, first 25 s only)
-window.addEventListener('error',function(e){try{if(performance.now()>25000)return;var m=(e&&e.message)||'Script error';window.__bootErr.push(m+' @'+(e.lineno||'?'));console.error('[boot]',m,e&&e.lineno);var b=document.getElementById('booterr');if(!b){b=document.createElement('div');b.id='booterr';b.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:100001;padding:7px 34px 7px 10px;border-radius:8px;background:rgba(120,10,20,.92);color:#fff;font:600 11px/1.35 system-ui,sans-serif;pointer-events:auto';b.onclick=function(){b.remove()};document.body.appendChild(b)}b.textContent='⚠ Startup error (tap to hide, screenshot for Syafiq): '+window.__bootErr.slice(-2).join(' | ')}catch(_){}});
+window.addEventListener('error',function(e){try{if(performance.now()>25000)return;var m=(e&&e.message)||'Script error';window.__bootErr.push(m+' @'+(e.lineno||'?')+' '+(String(e.filename||'').split(/[?#]/)[0].split('/').pop()||'outside script'));console.error('[boot]',m,e&&e.lineno);var b=document.getElementById('booterr');if(!b){b=document.createElement('div');b.id='booterr';b.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:100001;padding:7px 34px 7px 10px;border-radius:8px;background:rgba(120,10,20,.92);color:#fff;font:600 11px/1.35 system-ui,sans-serif;pointer-events:auto';b.onclick=function(){b.remove()};document.body.appendChild(b)}b.textContent='⚠ Startup error (tap to hide, screenshot for Syafiq): '+window.__bootErr.slice(-2).join(' | ')}catch(_){}});
 // guaranteed exit from the intro: hide it and reveal whatever is underneath (loading screen / login / lobby)
 window.forceEnterLobby=function(){try{window.__i7stage=1;window.__i7done=1;try{sessionStorage.setItem('mk_i7','1')}catch(e){}var I=document.getElementById('intro7');if(I)I.remove();var ov=document.getElementById('ov');if(ov&&!document.body.classList.contains('cpon')&&!(window.G&&G.on))ov.style.display='flex';var L=document.getElementById('ld7');if(L&&!(window.LD7&&LD7.on)){L.className='l7root'}}catch(e){console.error(e)}};
 (function(){var I=document.getElementById('intro7');try{if(sessionStorage.getItem('mk_i7')){I.style.display='none';window.__i7done=1}}catch(e){}
@@ -17938,7 +17938,8 @@ const un64=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length
 async function gun(u){if(window.DecompressionStream)try{return await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}catch(e){}return inflate(u).buffer}
 const tex=s=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const t=new THREE.Texture(i);t.flipY=false;t.anisotropy=Math.min(8,V103.caps.aniso||1);t.needsUpdate=true;ok(t)};i.onerror=no;i.src='data:image/jpeg;base64,'+s});
 const packs={};V104.packs=packs;
-V104.load=n=>packs[n]||(packs[n]=(async()=>{for(let k=0;;k++)try{await new Promise((ok,no)=>{const s=document.createElement('script');s.src='assets/v104/'+n+'.js?v=104';s.onload=ok;s.onerror=()=>{s.remove();no(Error('asset '+n))};document.head.appendChild(s)});break}catch(e){if(k>=2)throw e;await new Promise(r=>setTimeout(r,1200*(k+1)))}
+// the single-file build carries the packs inline (window.V104D); otherwise they are fetched on demand
+V104.load=n=>packs[n]||(packs[n]=(async()=>{for(let k=0;!(window.V104D&&V104D[n]);k++)try{await new Promise((ok,no)=>{const s=document.createElement('script');s.src='assets/v104/'+n+'.js?v=104';s.onload=ok;s.onerror=()=>{s.remove();no(Error('asset '+n))};document.head.appendChild(s)});break}catch(e){if(k>=2)throw e;await new Promise(r=>setTimeout(r,1200*(k+1)))}
  const d=V104D[n];delete V104D[n];const[b,col,nao]=await Promise.all([gun(un64(d.bin)),tex(d.col),tex(d.nao)]);return V104.RIG.parse(n,b,{col,nao})})().catch(e=>{V104.err['load '+n]=1;console.warn('[v104] asset pack',n,e);delete packs[n];return null}));
 V104.has=n=>V104.RIG.assets[n]||null;
 // ---- hide replaced v103 meshes without touching their .visible flags (older code keeps toggling those): layer 30 is never drawn
@@ -18467,7 +18468,7 @@ const drive=(dt,sc,cam)=>{if(!ready)return;RIG.gfill.value=sc===S&&lobbyOn()?.1:
 {const _d=window.dropAv}
 V104.shotMe=k=>{if(ME)ME.kick(k)};
 // ---- switch over as soon as the operator pack is decoded
-V104.ready=V104.load('op').then(A=>{if(!A){tst('Operator models could not be loaded · classic look kept');return false}ready=true;V104.isReady=true;F('swap',()=>{buildMe();ME.setGun(wi);hideOld();try{setW(wi)}catch(e){}
+V104.ready=V104.load('op').then(A=>{if(!A){tst(/^https?:$/.test(location.protocol)?'Operator models could not be loaded · check your connection and reload':'New models are missing: this file needs its assets folder · open the SINGLE FILE version instead');return false}ready=true;V104.isReady=true;F('swap',()=>{buildMe();ME.setGun(wi);hideOld();try{setW(wi)}catch(e){}
   if(window.PVP&&PVP.on&&PVP.scn){for(const[id,a]of PVP.av){PVP.scn.remove(a.g)}PVP.av.clear()}});V103.recompileAll&&0;return true});
 
 })();

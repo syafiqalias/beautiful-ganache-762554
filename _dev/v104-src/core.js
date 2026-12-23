@@ -23,7 +23,8 @@ const un64=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length
 async function gun(u){if(window.DecompressionStream)try{return await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}catch(e){}return inflate(u).buffer}
 const tex=s=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const t=new THREE.Texture(i);t.flipY=false;t.anisotropy=Math.min(8,V103.caps.aniso||1);t.needsUpdate=true;ok(t)};i.onerror=no;i.src='data:image/jpeg;base64,'+s});
 const packs={};V104.packs=packs;
-V104.load=n=>packs[n]||(packs[n]=(async()=>{for(let k=0;;k++)try{await new Promise((ok,no)=>{const s=document.createElement('script');s.src='assets/v104/'+n+'.js?v=104';s.onload=ok;s.onerror=()=>{s.remove();no(Error('asset '+n))};document.head.appendChild(s)});break}catch(e){if(k>=2)throw e;await new Promise(r=>setTimeout(r,1200*(k+1)))}
+// the single-file build carries the packs inline (window.V104D); otherwise they are fetched on demand
+V104.load=n=>packs[n]||(packs[n]=(async()=>{for(let k=0;!(window.V104D&&V104D[n]);k++)try{await new Promise((ok,no)=>{const s=document.createElement('script');s.src='assets/v104/'+n+'.js?v=104';s.onload=ok;s.onerror=()=>{s.remove();no(Error('asset '+n))};document.head.appendChild(s)});break}catch(e){if(k>=2)throw e;await new Promise(r=>setTimeout(r,1200*(k+1)))}
  const d=V104D[n];delete V104D[n];const[b,col,nao]=await Promise.all([gun(un64(d.bin)),tex(d.col),tex(d.nao)]);return V104.RIG.parse(n,b,{col,nao})})().catch(e=>{V104.err['load '+n]=1;console.warn('[v104] asset pack',n,e);delete packs[n];return null}));
 V104.has=n=>V104.RIG.assets[n]||null;
 // ---- hide replaced v103 meshes without touching their .visible flags (older code keeps toggling those): layer 30 is never drawn

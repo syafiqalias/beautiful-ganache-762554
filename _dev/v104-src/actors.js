@@ -108,5 +108,5 @@ const drive=(dt,sc,cam)=>{if(!ready)return;RIG.gfill.value=sc===S&&lobbyOn()?.1:
 {const _d=window.dropAv}
 V104.shotMe=k=>{if(ME)ME.kick(k)};
 // ---- switch over as soon as the operator pack is decoded
-V104.ready=V104.load('op').then(A=>{if(!A){tst('Operator models could not be loaded · classic look kept');return false}ready=true;V104.isReady=true;F('swap',()=>{buildMe();ME.setGun(wi);hideOld();try{setW(wi)}catch(e){}
+V104.ready=V104.load('op').then(A=>{if(!A){tst(/^https?:$/.test(location.protocol)?'Operator models could not be loaded · check your connection and reload':'New models are missing: this file needs its assets folder · open the SINGLE FILE version instead');return false}ready=true;V104.isReady=true;F('swap',()=>{buildMe();ME.setGun(wi);hideOld();try{setW(wi)}catch(e){}
   if(window.PVP&&PVP.on&&PVP.scn){for(const[id,a]of PVP.av){PVP.scn.remove(a.g)}PVP.av.clear()}});V103.recompileAll&&0;return true});
